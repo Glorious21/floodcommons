@@ -25,9 +25,24 @@ export function Footer() {
         </nav>
         <address className="foot-contact">
           <h2>Contact</h2>
-          <a href="mailto:glorious217@gmail.com">glorious217@gmail.com</a>
-          <a href="tel:+2349035977820">0903 597 7820</a>
-          <span>Lagos, Nigeria</span>
+          <div>
+            <a href="mailto:glorious217@gmail.com" aria-label="Send an email" title="Send an email">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 5h18v14H3zM3 6l9 7 9-7" />
+              </svg>
+            </a>
+            <a href="tel:+2349035977820" aria-label="Call" title="Call">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 3h4l2 5-2.5 1.500a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z" />
+              </svg>
+            </a>
+          </div>
+          <p>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 21s7-6.500 7-12a7 7 0 0 0-14 0c0 5.500 7 12 7 12zM12 11.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z" />
+            </svg>
+            Lagos, Nigeria
+          </p>
         </address>
       </div>
       <p className="foot-end">© 2026 FloodCommons</p>

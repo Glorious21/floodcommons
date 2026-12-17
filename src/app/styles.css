@@ -338,11 +338,14 @@ footer { position: relative; z-index: 4; background: var(--abyss); color: var(--
 footer nav, .foot-contact { display: grid; gap: .1rem; align-content: start; justify-items: start; }
 footer .brand { color: #fff; }
 footer .logo-water { fill: var(--aqua); }
-footer nav a:not(.button), .foot-contact a { color: var(--foam); padding: .4rem 0; }
+footer nav a:not(.button) { color: var(--foam); padding: .4rem 0; }
 footer :focus-visible { outline-color: #fff; }
 .foot-contact { font-style: normal; }
-.foot-contact a:hover { color: #fff; }
-.foot-contact span { padding: .4rem 0; }
+.foot-contact div { display: flex; gap: .7rem; padding: .4rem 0 .6rem; }
+.foot-contact a { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: rgb(230 243 240 / .12); color: #fff; transition: background-color .2s, color .2s, transform .2s var(--ease); }
+.foot-contact a:hover { background: var(--aqua); color: var(--ink); transform: translateY(-3px); }
+.foot-contact p { display: flex; align-items: center; gap: .5rem; }
+.foot-contact svg { width: 1.35rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .foot-end { border-top: 1px solid rgb(230 243 240 / .2); margin-top: 2.5rem; padding-top: 1.25rem; font-size: .95rem; }
 
 @keyframes slide { from { opacity: 0; transform: translateX(28px); } }
