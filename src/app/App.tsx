@@ -3,7 +3,7 @@ import type { Assessment } from "../engine/evaluate";
 import { AssessmentForm } from "./AssessmentForm";
 import { Records } from "./Records";
 import { Results } from "./Results";
-import { deleteRecord, listRecords, saveRecord, type HouseRecord } from "./storage";
+import { deleteRecord, listRecords, saveRecord, type HouseRecord, type Visibility } from "./storage";
 
 const readRoute = () => window.location.hash.replace(/^#\/?/, "").split("/");
 
@@ -51,16 +51,23 @@ export function App({ offlineReady }: { offlineReady: boolean }) {
   const current = known.find((record) => record.id === id);
 
   async function store(record: HouseRecord) {
-    // Save first, so the screen never shows a change that could still be lost.
-    try {
-      await saveRecord(record);
-      setStorageFailed(false);
-    } catch {
-      setStorageFailed(true);
-    }
     setRecords((old) =>
       [...(old ?? []).filter((r) => r.id !== record.id), record].sort((a, b) => a.number - b.number),
     );
+    try {
+      await saveRecord(record);
+      setStorageFailed(false);
+      return true;
+    } catch {
+      setStorageFailed(true);
+      return false;
+    }
+  }
+
+  async function changeVisibility(record: HouseRecord, visibility: Visibility) {
+    setMessage("");
+    const saved = await store({ ...record, visibility });
+    if (saved) setMessage(`Sharing level saved for record ${record.number}.`);
   }
 
   async function submit(assessment: Assessment) {
@@ -90,7 +97,7 @@ export function App({ offlineReady }: { offlineReady: boolean }) {
     view = (
       <Records
         records={known}
-        onVisibility={(record, visibility) => void store({ ...record, visibility })}
+        onVisibility={(record, visibility) => void changeVisibility(record, visibility)}
         onDelete={(record) => void remove(record)}
       />
     );

@@ -74,6 +74,7 @@ test("a record can be shared, corrected, reloaded and deleted", async ({ page })
   await page.getByRole("link", { name: "Saved records (1)" }).click();
   await page.getByRole("radio", { name: "Public" }).check();
   await expect(page.getByText("Fewer than 5")).toBeVisible();
+  await expect(page.getByText("Sharing level saved for record 1.")).toBeVisible();
   await page.reload();
   await expect(page.getByRole("radio", { name: "Public" })).toBeChecked();
   await page.getByRole("button", { name: "Delete", exact: true }).click();
