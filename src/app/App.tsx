@@ -51,15 +51,16 @@ export function App({ offlineReady }: { offlineReady: boolean }) {
   const current = known.find((record) => record.id === id);
 
   async function store(record: HouseRecord) {
-    setRecords((old) =>
-      [...(old ?? []).filter((r) => r.id !== record.id), record].sort((a, b) => a.number - b.number),
-    );
+    // Save first, so the screen never shows a change that could still be lost.
     try {
       await saveRecord(record);
       setStorageFailed(false);
     } catch {
       setStorageFailed(true);
     }
+    setRecords((old) =>
+      [...(old ?? []).filter((r) => r.id !== record.id), record].sort((a, b) => a.number - b.number),
+    );
   }
 
   async function submit(assessment: Assessment) {
