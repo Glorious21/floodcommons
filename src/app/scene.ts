@@ -168,7 +168,7 @@ export function createScene(
   const isTop = Array.from({ length: waterPoints.count }, (_, i) => waterPoints.getY(i) > 0);
   const water = new Mesh(
     waterShape,
-    new MeshStandardMaterial({ color: 0x078d99, transparent: true, opacity: 0.87, roughness: 0.18, metalness: 0.1, depthWrite: false }),
+    new MeshStandardMaterial({ color: 0x14a0be, transparent: true, opacity: 0.87, roughness: 0.18, metalness: 0.1, depthWrite: false }),
   );
   water.receiveShadow = true;
   world.add(water);
@@ -237,8 +237,8 @@ export function createScene(
 
     const top = Math.max(now.floor + WALL + 0.75, now.flood + 0.3);
     const half = Math.tan(MathUtils.degToRad(camera.fov / 2));
-    const distance = Math.max((top + 1.9) / 2 / half, 3.75 / (half * camera.aspect)) + 2.4;
-    const middle = (top - 1) / 2;
+    const distance = Math.max((top + 2.5) / 2 / half, 3.75 / (half * camera.aspect)) + 2.4;
+    const middle = (top - 1.3) / 2;
     camera.position.set(0, middle + distance * 0.3, distance * 0.954);
     camera.lookAt(0, middle, 0);
     scene.updateMatrixWorld();

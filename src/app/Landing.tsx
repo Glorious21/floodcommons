@@ -36,11 +36,12 @@ function FloodTheHouse() {
     <>
       <HouseScene assessment={answers} />
       <div className="try">
-        <label htmlFor="try-depth">Drag to flood this sample house</label>
         <p className="depth" aria-hidden="true">
           {depth}
           <span>cm</span>
         </p>
+        <div className="drag">
+        <label htmlFor="try-depth">Drag to flood this sample house</label>
         <input
           id="try-depth"
           type="range"
@@ -55,6 +56,7 @@ function FloodTheHouse() {
             setDepth(Number(e.target.value));
           }}
         />
+        </div>
         <div className={`answer ${referral ? "warn" : ""}`} aria-live={touched ? "polite" : "off"}>
           <strong>
             {referral
@@ -83,13 +85,24 @@ const STEPS = [
   { title: "Compare your options", text: "See what matches, why it matched, what it assumes and what to be careful about. Save it as a report." },
 ];
 
+function Waves() {
+  return (
+    <svg className="surface" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 50c180-50 300-50 480-10s300 50 480 10 300-40 480 0v40H0z" />
+      <path d="M0 64c200-36 320-30 480 0s320 30 480 0 320-30 480 4v22H0z" />
+    </svg>
+  );
+}
+
 export function Landing() {
   const rules = [...library.rules].sort((a, b) => a.priority - b.priority || (a.id < b.id ? -1 : 1));
   return (
     <div className="landing">
       <section className="hero">
         <div className="pitch">
-          <h1>Before the water rises, know your options.</h1>
+          <h1>
+            Before the water rises, <span>know your options.</span>
+          </h1>
           <p>
             FloodCommons helps households on the Lagos waterfront compare ways to adapt a home to flooding.
             It is free, it works without internet, and your answers stay on your device.
@@ -103,15 +116,13 @@ export function Landing() {
             </a>
           </div>
         </div>
-        <FloodTheHouse />
+        <div className="demo">
+          <FloodTheHouse />
+        </div>
+        <Waves />
       </section>
 
-      <div className="under">
-        <svg className="surface" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0 50c180-50 300-50 480-10s300 50 480 10 300-40 480 0v40H0z" />
-          <path d="M0 64c200-36 320-30 480 0s320 30 480 0 320-30 480 4v22H0z" />
-        </svg>
-
+      <div className="shore">
         <section id="how" className="band">
           <h2>Three steps to your options</h2>
           <ol className="steps">
@@ -184,6 +195,10 @@ export function Landing() {
           </div>
         </section>
 
+      </div>
+
+      <div className="deep-water">
+        <Waves />
         <section className="band limits">
           <h2>What it will not do</h2>
           <ul>
