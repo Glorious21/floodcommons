@@ -1,8 +1,5 @@
 import { Logo } from "./Logo";
 
-/** Shown in the footer once it is filled in. Leave empty rather than publish an address nobody reads. */
-const CONTACT_EMAIL = "";
-
 export function Footer() {
   return (
     <footer>
@@ -26,12 +23,12 @@ export function Footer() {
           <a href="#/home/data">Your data</a>
           <a href="#/home/limits">What it will not do</a>
         </nav>
-        {CONTACT_EMAIL && (
-          <div className="foot-contact">
-            <h2>Contact</h2>
-            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-          </div>
-        )}
+        <address className="foot-contact">
+          <h2>Contact</h2>
+          <a href="mailto:glorious217@gmail.com">glorious217@gmail.com</a>
+          <a href="tel:+2349035977820">0903 597 7820</a>
+          <span>Lagos, Nigeria</span>
+        </address>
       </div>
       <p className="foot-end">© 2026 FloodCommons</p>
     </footer>

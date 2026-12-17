@@ -340,6 +340,9 @@ footer .brand { color: #fff; }
 footer .logo-water { fill: var(--aqua); }
 footer nav a:not(.button), .foot-contact a { color: var(--foam); padding: .4rem 0; }
 footer :focus-visible { outline-color: #fff; }
+.foot-contact { font-style: normal; }
+.foot-contact a:hover { color: #fff; }
+.foot-contact span { padding: .4rem 0; }
 .foot-end { border-top: 1px solid rgb(230 243 240 / .2); margin-top: 2.5rem; padding-top: 1.25rem; font-size: .95rem; }
 
 @keyframes slide { from { opacity: 0; transform: translateX(28px); } }
