@@ -5,21 +5,63 @@ const BANNER =
   "DEMO VALUES - NOT ENGINEERING GUIDANCE. Rules not yet reviewed by a qualified professional.";
 
 async function runExample(page: Page, name: string) {
-  await page.goto("./#/");
+  await page.goto("./#/assess");
   await page.getByRole("checkbox").check();
-  await page.getByLabel("Fill in a made-up house").selectOption({ label: name });
-  await page.getByRole("button", { name: "Compare options" }).click();
+  await page.getByRole("button", { name, exact: true }).click();
   await expect(page.getByText(BANNER)).toBeVisible();
 }
 const ruleIds = async (page: Page) =>
   (await page.locator(".option .trace").allTextContents()).map((t) => t.match(/R\d\d/)![0]);
 
-test("without consent the form is locked and nothing is stored", async ({ page }) => {
+const next = (page: Page) => page.getByRole("button", { name: "Continue" }).click();
+
+test("the landing page runs the real rules as the water rises", async ({ page }) => {
   await page.goto("./");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("know your options");
+  const slider = page.getByLabel("Drag to flood this sample house");
+  await slider.fill("45");
+  await expect(page.getByText("5 options match")).toBeVisible();
+  await slider.fill("90");
+  await expect(page.getByText("See a qualified professional first")).toBeVisible();
+  await slider.fill("0");
+  await expect(page.getByText("No flooding recorded")).toBeVisible();
+  await expect(page.getByText(BANNER)).toBeVisible();
+  // Twice: the link must still work after scrolling away.
+  for (let i = 0; i < 2; i++) {
+    await page.getByRole("link", { name: "The rules", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Every answer comes from a rule you can read" })).toBeInViewport();
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await expect(slider).toBeInViewport();
+  }
+});
+
+test("a person can answer every step by hand", async ({ page }) => {
+  await page.goto("./#/assess");
+  await page.getByRole("checkbox").check();
+  await next(page);
+  await page.getByRole("radio", { name: "Block or brick" }).check();
+  await page.getByRole("radio", { name: "Sandcrete block" }).check();
+  await page.getByRole("radio", { name: "Fair" }).check();
+  await next(page);
+  await page.getByLabel("Highest flood level", { exact: true }).fill("45");
+  await page.getByLabel("Indoor floor height", { exact: true }).fill("20");
+  await page.getByLabel("Lowest electrical point, slider").fill("40");
+  await next(page);
+  await page.getByLabel("Floods per year", { exact: true }).fill("3");
+  await page.getByRole("radio", { name: "Blocked", exact: true }).check();
+  await next(page);
+  await page.getByRole("button", { name: "See the options" }).click();
+  await expect(page.getByText(BANNER)).toBeVisible();
+  expect(await ruleIds(page)).toEqual(["R02", "R04", "R03", "R08", "R05"]);
+});
+
+test("without consent the form is locked and nothing is stored", async ({ page }) => {
+  await page.goto("./#/assess");
   await expect(
     page.getByText("Consent is required before any assessment can be recorded."),
   ).toBeVisible();
-  await expect(page.getByRole("button", { name: "Compare options" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Continue" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Deep flood" })).toBeDisabled();
   await page.getByRole("link", { name: "Saved records" }).click();
   await expect(page.getByText("No records are saved on this device.")).toBeVisible();
 });
@@ -55,12 +97,14 @@ test("missing evidence and no flooding show a message and no options", async ({ 
 });
 
 test("impossible numbers are explained and not saved", async ({ page }) => {
-  await page.goto("./");
+  await page.goto("./#/assess");
   await page.getByRole("checkbox").check();
-  await page.getByLabel("Highest flood level").fill("999");
-  await page.getByRole("button", { name: "Compare options" }).click();
+  await next(page);
+  await next(page);
+  await page.getByLabel("Highest flood level", { exact: true }).fill("999");
+  await next(page);
   await expect(page.getByText("Enter a number from 0 to 300.")).toBeVisible();
-  await expect(page.getByLabel("Highest flood level")).toBeFocused();
+  await expect(page.getByLabel("Highest flood level", { exact: true })).toBeFocused();
   await page.getByRole("link", { name: "Saved records" }).click();
   await expect(page.getByText("No records are saved on this device.")).toBeVisible();
 });
@@ -68,8 +112,11 @@ test("impossible numbers are explained and not saved", async ({ page }) => {
 test("a record can be shared, corrected, reloaded and deleted", async ({ page }) => {
   await runExample(page, "Shallow flood, block house");
   await page.getByRole("link", { name: "Correct answers" }).click();
-  await page.getByLabel("Highest flood level").fill("120");
-  await page.getByRole("button", { name: "Save and compare options" }).click();
+  await next(page);
+  await page.getByLabel("Highest flood level", { exact: true }).fill("120");
+  await next(page);
+  await next(page);
+  await page.getByRole("button", { name: "Save and see the options" }).click();
   await expect(page.getByRole("alert")).toContainText("qualified professional");
   await page.getByRole("link", { name: "Saved records (1)" }).click();
   await page.getByRole("radio", { name: "Public" }).check();

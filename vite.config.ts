@@ -13,8 +13,8 @@ export default defineConfig({
         name: "FloodCommons (early prototype)",
         short_name: "FloodCommons",
         description: "Compare flood-adaptation options for a house. Synthetic data only.",
-        theme_color: "#0d4a57",
-        background_color: "#eef4f4",
+        theme_color: "#ffc629",
+        background_color: "#ffc629",
         display: "standalone",
         icons: [
           { src: "icon-192.png", sizes: "192x192", type: "image/png" },

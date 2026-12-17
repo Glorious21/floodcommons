@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { Assessment } from "../engine/evaluate";
 import { AssessmentForm } from "./AssessmentForm";
+import { Landing } from "./Landing";
+import { Logo } from "./Logo";
 import { Records } from "./Records";
 import { Results } from "./Results";
 import { deleteRecord, listRecords, saveRecord, type HouseRecord, type Visibility } from "./storage";
@@ -11,8 +13,9 @@ function useRoute() {
   const [route, setRoute] = useState(readRoute);
   useEffect(() => {
     const update = () => {
-      setRoute(readRoute());
-      window.scrollTo(0, 0);
+      const next = readRoute();
+      setRoute(next);
+      if (next[0] !== "home") window.scrollTo(0, 0);
     };
     window.addEventListener("hashchange", update);
     return () => window.removeEventListener("hashchange", update);
@@ -43,8 +46,21 @@ export function App({ offlineReady }: { offlineReady: boolean }) {
     if (lastPlace.current === place) return;
     lastPlace.current = place;
     setMessage("");
-    main.current?.focus();
+    const section = page === "home" && id ? document.getElementById(id) : null;
+    if (section) section.scrollIntoView();
+    else main.current?.focus({ preventScroll: true });
   }, [page, id]);
+
+  // Clicking a section link again does not change the address, so scroll here.
+  useEffect(() => {
+    const again = (event: MouseEvent) => {
+      const link = (event.target as Element).closest?.("a");
+      const section = link?.hash === window.location.hash && link.hash.match(/^#\/home\/(\w+)$/)?.[1];
+      if (section) document.getElementById(section)?.scrollIntoView();
+    };
+    document.addEventListener("click", again);
+    return () => document.removeEventListener("click", again);
+  }, []);
 
   if (!records) return <p className="loading">Loading…</p>;
   const known = records;
@@ -122,7 +138,7 @@ export function App({ offlineReady }: { offlineReady: boolean }) {
         </a>
       </div>
     );
-  } else {
+  } else if (page === "assess") {
     view = (
       <AssessmentForm
         key="new"
@@ -131,24 +147,35 @@ export function App({ offlineReady }: { offlineReady: boolean }) {
         onSubmit={(answers) => void submit(answers)}
       />
     );
+  } else {
+    view = <Landing />;
   }
+  const landing = page === "" || page === "home";
 
   return (
     <>
-      <header>
+      <header className={landing ? "on-sky" : undefined}>
         <a className="brand" href="#/">
-          FloodCommons <span className="stage">Early prototype</span>
+          <Logo />
+          <span>FloodCommons</span>
+          <small>Early prototype</small>
         </a>
         <nav aria-label="Main">
-          <a href="#/" aria-current={page === "" ? "page" : undefined}>
-            New assessment
+          <a className="wide-only" href="#/home/how">
+            How it works
+          </a>
+          <a className="wide-only" href="#/home/rules">
+            The rules
           </a>
           <a href="#/records" aria-current={page === "records" ? "page" : undefined}>
             Saved records{known.length > 0 && ` (${known.length})`}
           </a>
+          <a className="button primary" href="#/assess" aria-current={page === "assess" ? "page" : undefined}>
+            Check a house
+          </a>
         </nav>
       </header>
-      <main ref={main} tabIndex={-1}>
+      <main ref={main} tabIndex={-1} className={landing ? "full" : undefined}>
         {storageFailed && (
           <p className="notice" role="alert">
             This browser is not letting FloodCommons save records. You can still see results, but they
@@ -158,9 +185,11 @@ export function App({ offlineReady }: { offlineReady: boolean }) {
         <p role="status" className={message ? "status" : "sr-only"}>
           {message}
         </p>
-        {view}
+        <div className="view" key={`${page === "home" ? "" : page}/${landing ? "" : id}`}>
+          {view}
+        </div>
       </main>
-      <footer>
+      <footer className={landing ? "deep" : undefined}>
         <p>
           <strong>Early prototype. Synthetic data only.</strong> FloodCommons does not certify that any
           building is safe and does not predict floods.

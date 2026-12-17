@@ -39,8 +39,8 @@ export function Records({ records, onVisibility, onDelete }: Props) {
       {records.length === 0 && (
         <div className="notice">
           <p>No records are saved on this device.</p>
-          <a className="button primary" href="#/">
-            Start an assessment
+          <a className="button primary" href="#/assess">
+            Check a house
           </a>
         </div>
       )}

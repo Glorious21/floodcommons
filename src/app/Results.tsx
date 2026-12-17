@@ -8,34 +8,36 @@ import type { HouseRecord } from "./storage";
 function OptionCard({ option, position }: { option: Option; position: number }) {
   return (
     <li className="option">
-      <h3>
-        <span className="position">{position}</span> {option.name}
-      </h3>
-      {option.label && <p className="general">{option.label}</p>}
-      <p>{option.recommend}</p>
+      <div className="what">
+        <span className="numeral" aria-hidden="true">
+          {position}
+        </span>
+        <h3>{option.name}</h3>
+        {option.label && <p className="general">{option.label}</p>}
+        <p>{option.recommend}</p>
+        <p className="trace">
+          Rule {option.rule_id}. {option.reviewed ? "Reviewed by a professional." : "Not yet reviewed by a professional."}
+          {option.requires_professional && " Needs a qualified professional."}
+        </p>
+      </div>
       <dl>
         <dt>Why it matched</dt>
         <dd>{option.why}</dd>
         <dt>This assumes</dt>
         <dd>
-          {option.assumptions.length ? (
+          {option.assumptions.length > 1 ? (
             <ul>
               {option.assumptions.map((text) => (
                 <li key={text}>{text}</li>
               ))}
             </ul>
           ) : (
-            "Nothing listed in the rules file"
+            (option.assumptions[0] ?? "Nothing listed in the rules file")
           )}
         </dd>
-        <dt>Caution</dt>
+        <dt className="careful">Caution</dt>
         <dd>{option.caution}</dd>
       </dl>
-      <p className="trace">
-        Rule {option.rule_id}.{" "}
-        {option.reviewed ? "Reviewed by a professional." : "Not yet reviewed by a professional."}
-        {option.requires_professional && " Needs a qualified professional."}
-      </p>
     </li>
   );
 }
@@ -43,47 +45,69 @@ function OptionCard({ option, position }: { option: Option; position: number }) 
 export function Results({ record }: { record: HouseRecord }) {
   const result = evaluate(record.assessment, library);
   const hasOptions = "options" in result;
+  const referral = hasOptions ? result.referral : null;
+  const derived = "derived" in result ? result.derived : null;
+  const inside = derived?.water_above_floor_cm ?? 0;
   const edit = `#/edit/${record.id}`;
+
+  let title = "More information needed";
+  if (referral) title = "See a qualified professional first";
+  else if (result.status === "no_flooding") title = "No flooding recorded";
+  else if (hasOptions && result.options.length === 0) title = "No option matched";
+  else if (hasOptions) title = `${result.options.length} ${result.options.length === 1 ? "option" : "options"} to compare`;
+
+  let text = NOTHING_MATCHED;
+  if (referral) text = referral.message;
+  else if (hasOptions && result.options.length) text = "The most important come first. Each one shows the rule behind it.";
+  else if ("message" in result) text = withLabels(result.message);
 
   return (
     <>
       <p className="demo-banner" role="note">
         {library.meta.banner_text}
       </p>
-      <h1>Results for record {record.number}</h1>
 
-      {hasOptions && result.referral && (
-        <div className="referral" role="alert">
-          <h2>See a qualified professional first</h2>
-          <p>{result.referral.message}</p>
-          <p className="trace">Rule {result.referral.rule_id}</p>
+      <section className={`verdict ${referral ? "referral" : ""}`}>
+        <div role={referral ? "alert" : undefined}>
+          <p className="trace">
+            Record {record.number}
+            {referral && `, rule ${referral.rule_id}`}
+            {result.status === "insufficient_evidence" && `, rule ${result.rule_id}`}
+          </p>
+          <h1>{title}</h1>
+          <p className="lead">{text}</p>
         </div>
-      )}
-
-      {result.status === "insufficient_evidence" && (
-        <div className="notice">
-          <h2>More information needed</h2>
-          <p>{withLabels(result.message)}</p>
-          <a className="button primary" href={edit}>
-            Complete the answers
+        {derived && (
+          <p className="inside">
+            <b>
+              {inside}
+              <span>cm</span>
+            </b>
+            {inside > 0 ? "of water above the indoor floor" : "of water reached the indoor floor"}
+          </p>
+        )}
+        <div className="actions">
+          {result.status === "insufficient_evidence" ? (
+            <a className="button primary" href={edit}>
+              Complete the answers
+            </a>
+          ) : (
+            <button type="button" className="primary" onClick={() => downloadReport(record, result)}>
+              Download report
+            </button>
+          )}
+          <a className="button" href={edit}>
+            Correct answers
           </a>
-          <p className="trace">Rule {result.rule_id}</p>
+          <a className="button" href="#/records">
+            Sharing and deleting
+          </a>
         </div>
-      )}
-      {(result.status === "no_flooding" || result.status === "no_consent") && (
-        <div className="notice">
-          <p>{result.message}</p>
-        </div>
-      )}
-      {hasOptions && result.options.length === 0 && (
-        <div className="notice">
-          <p>{NOTHING_MATCHED}</p>
-        </div>
-      )}
+      </section>
 
       {hasOptions && result.options.length > 0 && (
         <section>
-          <h2>{result.referral ? "General information" : "Options that match, most important first"}</h2>
+          {referral && <h2>General information while you arrange that</h2>}
           <ol className="options">
             {result.options.map((option, index) => (
               <OptionCard key={option.rule_id} option={option} position={index + 1} />
@@ -91,60 +115,49 @@ export function Results({ record }: { record: HouseRecord }) {
           </ol>
           {result.cut_off.length > 0 && (
             <p className="help">
-              Only the first {library.output_rules.max_shown} are shown. Also matched:{" "}
-              {result.cut_off.join(", ")}.
+              Only the first {library.output_rules.max_shown} are shown. Also matched: {result.cut_off.join(", ")}.
             </p>
           )}
         </section>
       )}
 
-      {"derived" in result && (
-        <section>
-          <h2>Calculated heights</h2>
-          <div className="heights">
-            <HouseDiagram assessment={record.assessment} />
-            <dl className="values">
-              {Object.entries(result.derived).map(([name, value]) => (
-                <div key={name}>
-                  <dt>{LABELS[name] ?? name}</dt>
-                  <dd>{value} cm</dd>
-                </div>
-              ))}
-            </dl>
+      <section className="numbers">
+        <h2>The numbers behind this</h2>
+        <div className="pair">
+          <HouseDiagram assessment={record.assessment} />
+          <div>
+            {derived && (
+              <>
+                <dl className="values">
+                  {Object.entries(derived).map(([name, value]) => (
+                    <div key={name}>
+                      <dt>{LABELS[name] ?? name}</dt>
+                      <dd>{value} cm</dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className="help">
+                  Suggested heights are above outside ground: the flood level plus a demo margin of{" "}
+                  {library.thresholds.freeboard_cm} cm. The floor height is indicative only, never a design value.
+                </p>
+              </>
+            )}
+            <details>
+              <summary>Answers used</summary>
+              <dl className="values">
+                {Object.keys(LABELS)
+                  .filter((field) => field in record.assessment)
+                  .map((field) => (
+                    <div key={field}>
+                      <dt>{LABELS[field]}</dt>
+                      <dd>{displayValue(field, record.assessment[field])}</dd>
+                    </div>
+                  ))}
+              </dl>
+            </details>
           </div>
-          <p className="help">
-            Suggested heights are above outside ground: the flood level plus a demo margin of{" "}
-            {library.thresholds.freeboard_cm} cm. The floor height is indicative only, never a design
-            value.
-          </p>
-        </section>
-      )}
-
-      <details>
-        <summary>Answers used</summary>
-        <dl className="values">
-          {Object.keys(LABELS)
-            .filter((field) => field in record.assessment)
-            .map((field) => (
-              <div key={field}>
-                <dt>{LABELS[field]}</dt>
-                <dd>{displayValue(field, record.assessment[field])}</dd>
-              </div>
-            ))}
-        </dl>
-      </details>
-
-      <div className="actions">
-        <button type="button" className="primary" onClick={() => downloadReport(record, result)}>
-          Download report
-        </button>
-        <a className="button" href={edit}>
-          Correct answers
-        </a>
-        <a className="button" href="#/records">
-          Sharing and deleting
-        </a>
-      </div>
+        </div>
+      </section>
     </>
   );
 }

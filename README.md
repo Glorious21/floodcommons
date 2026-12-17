@@ -8,10 +8,11 @@ It is for residents, community builders and field workers. It supports decisions
 
 > DEMO VALUES - NOT ENGINEERING GUIDANCE. Rules not yet reviewed by a qualified professional.
 
-**Try it:** https://glorious21.github.io/floodcommons/
+**Try it:** https://floodcommons.vercel.app (same app on [GitHub Pages](https://glorious21.github.io/floodcommons/))
 
 ## What works today
-- Assessment form with consent first. Without consent, nothing is saved or evaluated.
+- Landing page with a 3D sample house. Raising the water runs the real rules.
+- Step-by-step assessment with consent first. Without consent, nothing is saved or evaluated.
 - Rules engine that reads its rules and limits from `rules/adaptation-rules.yaml`.
 - Results showing each rule's id, reason, assumptions, caution and review status.
 - Professional referral, missing-information and no-flooding results.

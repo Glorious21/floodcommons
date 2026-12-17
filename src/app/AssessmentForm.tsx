@@ -1,8 +1,9 @@
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { findInvalid, type Assessment } from "../engine/evaluate";
+import { ChoiceIcon } from "./ChoiceIcon";
 import { EXAMPLES } from "./examples";
 import { LABELS, valueLabel } from "./fields";
-import { HouseDiagram } from "./HouseDiagram";
+import { HouseScene } from "./HouseScene";
 import { library } from "./library";
 
 interface Props {
@@ -13,221 +14,236 @@ interface Props {
 
 const { allowed_values, validation } = library.fields;
 
+const STEPS = [
+  { name: "Consent", title: "First, your consent", fields: [] },
+  { name: "House", title: "What is the house like?", fields: ["housing_type", "wall_material", "building_condition"] },
+  {
+    name: "Heights",
+    title: "How high did the water come?",
+    fields: ["flood_depth_outside_cm", "floor_height_cm", "lowest_electrical_point_cm", "flood_mark_source"],
+  },
+  { name: "Flooding", title: "How often does it flood?", fields: ["flood_frequency_per_year", "drainage_condition"] },
+  { name: "Household", title: "Who lives there?", fields: ["occupants", "has_vulnerable_occupants"] },
+];
+
 export function AssessmentForm({ initial, editing, onSubmit }: Props) {
+  const first = editing === null ? 0 : 1;
   const [answers, setAnswers] = useState<Assessment>(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [step, setStep] = useState(first);
+  const heading = useRef<HTMLHeadingElement>(null);
   const form = useRef<HTMLFormElement>(null);
+  const shown = useRef(step);
   const consent = answers.consent === true;
+  const last = step === STEPS.length - 1;
+
+  useEffect(() => {
+    if (shown.current === step) return;
+    shown.current = step;
+    window.scrollTo(0, 0);
+    heading.current?.focus();
+  }, [step]);
 
   const set = (field: string, value: unknown) => {
     setAnswers((old) => ({ ...old, [field]: value }));
     setErrors(({ [field]: _removed, ...rest }) => rest);
   };
 
-  function submit(event: FormEvent) {
+  function next(event: FormEvent) {
     event.preventDefault();
     if (!consent) return;
-    const problems = findInvalid(answers, library);
+    const problems = findInvalid(answers, library).filter((p) => last || STEPS[step]!.fields.includes(p.field));
     setErrors(Object.fromEntries(problems.map((p) => [p.field, p.message])));
-    if (problems[0]) form.current?.querySelector<HTMLElement>(`#${problems[0].field}`)?.focus();
-    else onSubmit(answers);
+    const problem = problems[0];
+    if (problem) {
+      setStep(STEPS.findIndex((s) => s.fields.includes(problem.field)));
+      requestAnimationFrame(() => form.current?.querySelector<HTMLElement>(`#${problem.field}`)?.focus());
+    } else if (last) onSubmit(answers);
+    else setStep(step + 1);
   }
 
-  const describe = (field: string, help?: string) =>
-    [help && `${field}-help`, errors[field] && `${field}-error`].filter(Boolean).join(" ") ||
-    undefined;
+  const help = (field: string, text?: string) =>
+    text && (
+      <p className="help" id={`${field}-help`}>
+        {text}
+      </p>
+    );
 
-  const wrap = (field: string, help: string | undefined, control: ReactNode) => (
-    <div className="field">
-      <label htmlFor={field}>{LABELS[field]}</label>
-      {help && (
-        <p className="help" id={`${field}-help`}>
-          {help}
-        </p>
-      )}
-      {control}
-      {errors[field] && (
-        <p className="error" id={`${field}-error`}>
-          {errors[field]}
-        </p>
-      )}
-    </div>
-  );
-
-  const numberField = (field: string, unit: string, help?: string) => {
-    const limits = validation[field]!;
+  const number = (field: string, unit: string, text?: string, slider?: number) => {
+    const { min, max } = validation[field]!;
     const value = answers[field];
-    return wrap(
-      field,
-      help,
-      <span className="number">
-        <input
-          id={field}
-          type="number"
-          inputMode={unit === "cm" ? "decimal" : "numeric"}
-          step={unit === "cm" ? "any" : 1}
-          min={limits.min}
-          max={limits.max}
-          value={typeof value === "number" ? value : ""}
-          aria-invalid={errors[field] ? true : undefined}
-          aria-describedby={describe(field, help)}
-          onChange={(e) => set(field, e.target.value === "" ? null : Number(e.target.value))}
-        />
-        <span>{unit}</span>
-      </span>,
+    const known = typeof value === "number" && Number.isFinite(value) ? value : null;
+    const by = unit === "cm" ? 5 : 1;
+    const nudge = (amount: number) =>
+      set(field, known === null ? Math.max(min, 0) : Math.min(max, Math.max(min, known + amount)));
+    const error = errors[field];
+    return (
+      <div className="field">
+        <label htmlFor={field}>{LABELS[field]}</label>
+        {help(field, text)}
+        <div className="number">
+          <button type="button" aria-label={`Lower: ${LABELS[field]}`} onClick={() => nudge(-by)}>
+            <span aria-hidden="true">−</span>
+          </button>
+          <span className="box">
+            <input
+              id={field}
+              type="number"
+              inputMode={unit === "cm" ? "decimal" : "numeric"}
+              step={unit === "cm" ? "any" : 1}
+              min={min}
+              max={max}
+              placeholder="–"
+              value={known ?? ""}
+              aria-invalid={error ? true : undefined}
+              aria-describedby={[text && `${field}-help`, error && `${field}-error`].filter(Boolean).join(" ") || undefined}
+              onChange={(e) => set(field, e.target.value === "" ? null : Number(e.target.value))}
+            />
+            <span>{unit}</span>
+          </span>
+          <button type="button" aria-label={`Raise: ${LABELS[field]}`} onClick={() => nudge(by)}>
+            <span aria-hidden="true">+</span>
+          </button>
+        </div>
+        {slider && (
+          <input
+            type="range"
+            min={min}
+            max={slider}
+            value={Math.min(known ?? 0, slider)}
+            aria-label={`${LABELS[field]}, slider`}
+            style={{ "--fill": `${(Math.min(known ?? 0, slider) / slider) * 100}%` } as CSSProperties}
+            onChange={(e) => set(field, Number(e.target.value))}
+          />
+        )}
+        {error && (
+          <p className="error" id={`${field}-error`}>
+            {error}
+          </p>
+        )}
+      </div>
     );
   };
 
-  const selectField = (field: string, help?: string) =>
-    wrap(
-      field,
-      help,
-      <select
-        id={field}
-        value={String(answers[field] ?? "")}
-        aria-describedby={describe(field, help)}
-        onChange={(e) => set(field, e.target.value || null)}
-      >
-        <option value="">Choose</option>
-        {allowed_values[field]!.map((value) => (
-          <option key={value} value={value}>
-            {valueLabel(value)}
-          </option>
-        ))}
-      </select>,
+  const choices = (field: string, text?: string, yesNo = false) => {
+    const options: [unknown, string][] = yesNo
+      ? [[true, "Yes"], [false, "No"]]
+      : allowed_values[field]!.map((value) => [value, valueLabel(value)]);
+    const icons = field === "housing_type";
+    return (
+      <fieldset className="field" aria-describedby={text ? `${field}-help` : undefined}>
+        <legend>{LABELS[field]}</legend>
+        {help(field, text)}
+        <div className={`choices ${icons ? "pictures" : ""}`}>
+          {options.map(([value, label]) => (
+            <label key={label}>
+              <input type="radio" name={field} checked={answers[field] === value} onChange={() => set(field, value)} />
+              {icons && <ChoiceIcon type={String(value)} />}
+              <span>{label}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
     );
-
-  const vulnerable = answers.has_vulnerable_occupants;
+  };
 
   return (
-    <form ref={form} onSubmit={submit} noValidate>
-      <h1>{editing === null ? "Compare flood options for a house" : `Correct record ${editing}`}</h1>
-      <p className="lead">
-        Answer a few questions about the house and past floods. You will see which options in the
-        rules file match, and why. This tool cannot tell you if a building is safe.
-      </p>
+    <form ref={form} onSubmit={next} noValidate className="wizard">
+      <ol className="progress" aria-label="Steps">
+        {STEPS.slice(first).map((s, i) => {
+          const index = i + first;
+          return (
+            <li key={s.name} className={index < step ? "done" : undefined} aria-current={index === step ? "step" : undefined}>
+              <span>{s.name}</span>
+            </li>
+          );
+        })}
+      </ol>
 
-      <div className={`consent ${consent ? "given" : ""}`}>
-        <input
-          id="consent"
-          type="checkbox"
-          checked={consent}
-          aria-describedby="consent-help"
-          onChange={(e) => set("consent", e.target.checked)}
-        />
-        <div>
-          <label htmlFor="consent">I agree to record these answers on this device</label>
-          <p id="consent-help">
-            {consent || editing === null
-              ? "They stay in this browser and are not sent anywhere. Use made-up answers only: no real names or addresses."
-              : "To withdraw consent, go to Saved records and delete this record."}
-          </p>
-        </div>
-      </div>
-      {!consent && <p className="gate">{library.consent_message}</p>}
+      <div className="step" key={step}>
+        {editing !== null && <p className="help">Correcting record {editing}</p>}
+        <h1 ref={heading} tabIndex={-1}>
+          {STEPS[step]!.title}
+        </h1>
 
-      <fieldset className="all" disabled={!consent}>
-        <legend className="sr-only">Assessment</legend>
+        {step === 0 && (
+          <>
+            <label className={`consent ${consent ? "given" : ""}`}>
+              <input type="checkbox" checked={consent} onChange={(e) => set("consent", e.target.checked)} />
+              <span>
+                <strong>I agree to record these answers on this device</strong>
+                They stay in this browser and are not sent anywhere. Use made-up answers only: no real names or
+                addresses.
+              </span>
+            </label>
+            {!consent && <p className="help">{library.consent_message}</p>}
+            <fieldset className="field samples" disabled={!consent}>
+              <legend>In a hurry? Open a made-up house</legend>
+              <div>
+                {EXAMPLES.map((example) => (
+                  <button key={example.name} type="button" onClick={() => onSubmit({ ...example.answers, consent: true })}>
+                    {example.name}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          </>
+        )}
 
-        {editing === null && (
-          <div className="field example">
-            <label htmlFor="example">Fill in a made-up house</label>
-            <select
-              id="example"
-              defaultValue=""
-              onChange={(e) => {
-                const example = EXAMPLES[Number(e.target.value)];
-                if (e.target.value === "" || !example) return;
-                setAnswers({ ...example.answers, consent: true });
-                setErrors({});
-              }}
-            >
-              <option value="">Choose an example</option>
-              {EXAMPLES.map((example, index) => (
-                <option key={example.name} value={index}>
-                  {example.name}
-                </option>
-              ))}
-            </select>
+        {step === 1 && (
+          <>
+            {choices("housing_type")}
+            {choices("wall_material")}
+            {choices("building_condition", "Only what you can see. This is not a structural check.")}
+          </>
+        )}
+
+        {step === 2 && (
+          <div className="heights">
+            <div className="stage">
+              <HouseScene assessment={answers} labels />
+            </div>
+            <div className="controls">
+              <p>Measure each one up from the ground outside, at the wall of the house.</p>
+              {number("flood_depth_outside_cm", "cm", "The worst flood you remember. Use a water mark if there is one.", 200)}
+              {number("floor_height_cm", "cm", "Up to the finished floor inside.", 200)}
+              {number("lowest_electrical_point_cm", "cm", "The lowest socket, switch or meter board.", 200)}
+              {choices("flood_mark_source")}
+            </div>
           </div>
         )}
 
-        <section>
-          <h2>The house</h2>
-          <div className="fields">
-            {selectField("housing_type")}
-            {selectField("wall_material")}
-            {selectField("building_condition", "What you can see. This is not a structural check.")}
-          </div>
-        </section>
+        {step === 3 && (
+          <>
+            {number("flood_frequency_per_year", "times", "How often water reaches the house or yard in a year.")}
+            {choices("drainage_condition")}
+          </>
+        )}
 
-        <section>
-          <h2>Heights</h2>
-          <p>Measure everything up from the ground outside, at the wall of the house.</p>
-          <div className="heights">
-            <HouseDiagram assessment={answers} />
-            <div>
-              {numberField(
-                "flood_depth_outside_cm",
-                "cm",
-                "The worst flood you remember. Use a water mark on the wall if there is one.",
-              )}
-              {numberField(
-                "floor_height_cm",
-                "cm",
-                "From outside ground up to the finished floor inside.",
-              )}
-              {numberField(
-                "lowest_electrical_point_cm",
-                "cm",
-                "The lowest socket, switch or meter board.",
-              )}
-              {selectField("flood_mark_source", "Optional")}
-            </div>
-          </div>
-        </section>
+        {step === 4 && (
+          <>
+            <p className="lead">This part is optional. You can leave it empty.</p>
+            {number("occupants", "people")}
+            {choices("has_vulnerable_occupants", undefined, true)}
+          </>
+        )}
+      </div>
 
-        <section>
-          <h2>Flooding and drains</h2>
-          <div className="fields">
-            {numberField(
-              "flood_frequency_per_year",
-              "times",
-              "How often water reaches the house or yard.",
-            )}
-            {selectField("drainage_condition")}
-          </div>
-        </section>
-
-        <section>
-          <h2>The household (optional)</h2>
-          <div className="fields">
-            {numberField("occupants", "people")}
-            {wrap(
-              "has_vulnerable_occupants",
-              undefined,
-              <select
-                id="has_vulnerable_occupants"
-                value={typeof vulnerable === "boolean" ? String(vulnerable) : ""}
-                onChange={(e) =>
-                  set(
-                    "has_vulnerable_occupants",
-                    e.target.value === "" ? null : e.target.value === "true",
-                  )
-                }
-              >
-                <option value="">Choose</option>
-                <option value="true">Yes</option>
-                <option value="false">No</option>
-              </select>,
-            )}
-          </div>
-        </section>
-
-        <button type="submit" className="primary">
-          {editing === null ? "Compare options" : "Save and compare options"}
+      <div className="next">
+        {step > first && (
+          <button type="button" className="quiet" onClick={() => setStep(step - 1)}>
+            Back
+          </button>
+        )}
+        {editing !== null && step === first && (
+          <p className="help">
+            To withdraw consent, <a href="#/records">delete this record</a>.
+          </p>
+        )}
+        <button type="submit" className="primary big" disabled={!consent}>
+          {!last ? "Continue" : editing === null ? "See the options" : "Save and see the options"}
         </button>
-      </fieldset>
+      </div>
     </form>
   );
 }
