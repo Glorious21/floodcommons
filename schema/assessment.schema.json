@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FloodCommons assessment",
+  "description": "Generated from the field table in engineer brief v2.1, section 4. All heights are in centimetres above outside ground level at the house. Ranking fields may be null or 'unknown'; the rules engine then reports insufficient evidence (R00).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["consent"],
+  "properties": {
+    "consent": { "const": true, "description": "Gate. If not true, store nothing and evaluate nothing." },
+    "housing_type": { "enum": ["masonry", "timber", "stilt", "mixed", "other", null], "description": "Main construction type." },
+    "wall_material": { "enum": ["sandcrete_block", "brick", "concrete", "timber", "zinc_sheet", "other", null], "description": "Main wall material." },
+    "floor_height_cm": { "type": ["number", "null"], "minimum": 0, "maximum": 300, "description": "Finished indoor floor above outside ground." },
+    "flood_depth_outside_cm": { "type": ["number", "null"], "minimum": 0, "maximum": 300, "description": "Highest water level outside at the wall in the most severe remembered flood, above outside ground. Prefer a visible mark." },
+    "lowest_electrical_point_cm": { "type": ["number", "null"], "minimum": 0, "maximum": 400, "description": "Lowest socket, switch or meter board above outside ground." },
+    "flood_frequency_per_year": { "type": ["integer", "null"], "minimum": 0, "maximum": 20, "description": "Times per year water reaches the house or yard." },
+    "drainage_condition": { "enum": ["blocked", "partial", "clear", "unknown", null], "description": "Drains and channels around the house." },
+    "building_condition": { "enum": ["good", "fair", "poor", "unknown", null], "description": "Visual condition; this is NOT a structural assessment." },
+    "occupants": { "type": ["integer", "null"], "minimum": 1, "maximum": 30, "description": "Household size." },
+    "has_vulnerable_occupants": { "type": ["boolean", "null"], "description": "Children under 5, elderly or disabled members." },
+    "flood_mark_source": { "enum": ["visible_mark", "recall", null], "description": "How the depth was obtained." }
+  }
+}

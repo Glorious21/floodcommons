@@ -1,0 +1,215 @@
+# FloodCommons rule library v0.2 (DRAFT for demo)
+# Decision support only. Never certifies safety. See SAFETY.md.
+# ALL numbers in "thresholds" are DEMO VALUES, NOT ENGINEERING GUIDANCE.
+# Every rule is reviewed: false until a qualified architect/engineer signs it off.
+# Reference guidance: FEMA P-312 Homeowner's Guide to Retrofitting (US guidance; not
+# validated for Lagos waterfront construction). Chapters 3, 7 and 8 are the basis.
+
+meta:
+  version: "0.2-draft"
+  reviewed: false
+  reviewer: null
+  review_date: null
+  units: "centimetres (cm) unless stated"
+  banner_text: "DEMO VALUES - NOT ENGINEERING GUIDANCE. Rules not yet reviewed by a qualified professional."
+
+# All heights are measured from OUTSIDE GROUND LEVEL at the house.
+definitions:
+  flood_depth_outside_cm: "Highest water level reached outside the house at its wall in the most severe remembered flood, measured above outside ground. Prefer a visible water mark; otherwise recall."
+  floor_height_cm: "Height of the finished indoor floor above outside ground."
+  lowest_electrical_point_cm: "Height above outside ground of the lowest socket, switch or meter board."
+  water_above_floor_cm: "DERIVED. Water depth inside the house above the indoor floor."
+  flood_frequency_per_year: "Number of times per year water reaches the house or yard (whole number)."
+
+fields:
+  required_for_ranking:
+    - housing_type
+    - wall_material
+    - floor_height_cm
+    - flood_depth_outside_cm
+    - lowest_electrical_point_cm
+    - flood_frequency_per_year
+    - drainage_condition
+    - building_condition
+  optional:
+    - occupants
+    - has_vulnerable_occupants      # children under 5, elderly, disabled
+    - flood_mark_source             # visible_mark | recall
+  gate:
+    - consent                       # must be true or nothing is saved or evaluated
+  allowed_values:
+    housing_type: [masonry, timber, stilt, mixed, other]
+    wall_material: [sandcrete_block, brick, concrete, timber, zinc_sheet, other]
+    drainage_condition: [blocked, partial, clear, unknown]
+    building_condition: [good, fair, poor, unknown]
+    flood_mark_source: [visible_mark, recall]
+  missing_means: "value is null, empty, or 'unknown'"
+  validation:
+    flood_depth_outside_cm: {min: 0, max: 300}
+    floor_height_cm: {min: 0, max: 300}
+    lowest_electrical_point_cm: {min: 0, max: 400}
+    flood_frequency_per_year: {min: 0, max: 20}
+    occupants: {min: 1, max: 30}
+
+thresholds:
+  label: "DEMO VALUES - NOT ENGINEERING GUIDANCE"
+  freeboard_cm: 30            # about 1 foot; FEMA recommends at least 1 ft freeboard
+  referral_depth_cm: 90       # about 3 ft; FEMA flags depths above ~3 ft as needing engineering analysis
+  barrier_max_depth_cm: 60    # deliberately conservative, below the ~3 ft FEMA practical limit
+  frequent_flood_per_year: 2
+
+derived:
+  water_above_floor_cm: "max(0, flood_depth_outside_cm - floor_height_cm)"
+  suggested_min_electrical_height_cm: "flood_depth_outside_cm + freeboard_cm"
+  suggested_min_floor_height_cm: "flood_depth_outside_cm + freeboard_cm"   # INDICATIVE ONLY, never a design value
+
+operators: ["==", "!=", ">", ">=", "<", "<=", "in"]
+# "value": "$name" reads a threshold. "ref": "name" compares to a field or derived value.
+
+evaluation_order:
+  1: "Consent gate. If consent is not true: stop, store nothing, show consent message."
+  2: "R00. If it fires: show its message only. No ranking, no options."
+  3: "R01. If it fires: referral mode (see output_rules)."
+  4: "If no rule fired and flood_depth_outside_cm == 0 and flood_frequency_per_year == 0: show no_options_message."
+  5: "Otherwise evaluate rules R02-R08 and rank."
+
+no_options_message: "No flooding was recorded for this house, so no adaptation options were triggered."
+
+consent_message: "Consent is required before any assessment can be recorded."
+
+output_rules:
+  referral_banner_always_shown: true      # never counted in max_shown, never truncated
+  referral_mode:
+    show_only_rules_with: "safe_under_referral: true"
+    label_each_option: "General information only. Not advice for your building."
+  max_shown: 5                            # applies to ranked options only, not to banners
+  order_by: [priority, id]
+  show_for_each_option: [rule_id, name, why, assumptions, caution, reviewed_status]
+
+gates_and_outcomes:
+  - id: R00
+    name: "Insufficient evidence"
+    when:
+      any_missing: "$fields.required_for_ranking"
+    message: "Not enough information to compare options. Please complete: {missing_fields}."
+    reviewed: false
+
+  - id: R01
+    name: "Professional referral"
+    when:
+      any:
+        - {field: flood_depth_outside_cm, op: ">=", value: "$referral_depth_cm"}
+        - {field: building_condition, op: "==", value: poor}
+    message: "This situation needs a qualified professional (architect or engineer) before any works. This tool cannot assess structural safety."
+    reviewed: false
+    source_or_reviewer: "Safety rule. FEMA P-312 ch.3 and ch.7 warn that walls should not be dry floodproofed above about 3 ft without engineering analysis. Reviewer to confirm."
+
+rules:
+  - id: R02
+    name: "Move meter board and sockets above flood level"
+    when:
+      all:
+        - {field: flood_depth_outside_cm, op: ">", value: 0}
+        - {field: lowest_electrical_point_cm, op: "<", ref: suggested_min_electrical_height_cm}
+    recommend: "Raise sockets, switches and the meter board to at least the suggested height shown."
+    why: "Your lowest electrical point is below the recorded flood depth plus a safety margin."
+    assumptions: ["Flood depth is the highest remembered flood, measured outside above ground", "Margin of {freeboard_cm} cm is a demo value"]
+    caution: "Electrical work must be done by a qualified electrician and may need the utility's approval."
+    priority: 1
+    safe_under_referral: true
+    source_or_reviewer: "FEMA P-312 ch.8 (service equipment, 1 ft freeboard). Local electrician review TBD."
+    reviewed: false
+
+  - id: R03
+    name: "Raise stored valuables and appliances"
+    when:
+      all:
+        - {field: water_above_floor_cm, op: ">", value: 0}
+    recommend: "Use raised shelves or platforms for food stores, documents and appliances."
+    why: "Water reaches above your indoor floor."
+    assumptions: ["Platform set above the water level shown"]
+    caution: "Platforms must be stable and not overload the floor."
+    priority: 2
+    safe_under_referral: true
+    source_or_reviewer: "General low-cost practice. Reviewer to confirm."
+    reviewed: false
+
+  - id: R04
+    name: "Clear and maintain drainage"
+    when:
+      any:
+        - {field: drainage_condition, op: "==", value: blocked}
+        - {field: drainage_condition, op: "==", value: partial}
+    recommend: "Clear drains and channels around the house and agree a community maintenance routine."
+    why: "Blocked or partly blocked drainage was recorded."
+    assumptions: ["Drain ownership and access are clear"]
+    caution: "Shared drains need community or authority agreement before changes."
+    priority: 1
+    safe_under_referral: true
+    source_or_reviewer: "UN-Habitat resilience recommendations (drainage). Local reviewer TBD."
+    reviewed: false
+
+  - id: R05
+    name: "Door and opening flood barriers"
+    when:
+      all:
+        - {field: housing_type, op: "==", value: masonry}
+        - {field: wall_material, op: "in", value: [sandcrete_block, brick, concrete]}
+        - {field: flood_depth_outside_cm, op: ">", value: 0}
+        - {field: flood_depth_outside_cm, op: "<=", value: "$barrier_max_depth_cm"}
+        - {field: water_above_floor_cm, op: ">", value: 0}
+        - {field: building_condition, op: "in", value: [good, fair]}
+    recommend: "Consider removable barriers or sealing at doors and low openings for shallow flooding."
+    why: "Flooding is shallow, enters the house, and the walls are masonry in acceptable condition."
+    assumptions: ["Walls can resist water pressure at the recorded depth", "Water is not fast-moving or carrying debris"]
+    caution: "Not for deeper or fast water. Barriers add pressure on walls. A professional must confirm the walls can take it."
+    priority: 3
+    safe_under_referral: false
+    source_or_reviewer: "FEMA P-312 ch.3 and ch.7: unreinforced masonry typically up to about 3 ft; frame walls fail at lower depths. Demo limit set lower."
+    reviewed: false
+
+  - id: R06
+    name: "Discuss raising the floor or plinth with a professional"
+    when:
+      all:
+        - {field: water_above_floor_cm, op: ">", value: 0}
+        - {field: flood_frequency_per_year, op: ">=", value: "$frequent_flood_per_year"}
+        - {field: building_condition, op: "in", value: [good, fair]}
+    recommend: "Discuss raising the floor level or plinth with a qualified professional. Indicative minimum floor height: {suggested_min_floor_height_cm} cm above outside ground."
+    why: "Water enters the house often. The indicative height is the recorded flood depth plus the safety margin."
+    assumptions: ["The structure can be raised safely (NOT assessed by this tool)"]
+    caution: "This is a major structural change. The indicative height is not a design value."
+    priority: 4
+    safe_under_referral: true
+    requires_professional: true
+    source_or_reviewer: "FEMA P-312 ch.3 (elevation, 1 ft freeboard). Local construction practice TBD."
+    reviewed: false
+
+  - id: R07
+    name: "Flood-tolerant interior materials"
+    when:
+      all:
+        - {field: water_above_floor_cm, op: ">", value: 0}
+        - {field: building_condition, op: "in", value: [good, fair]}
+    recommend: "Use water-resistant materials for lower walls, floors and fittings when repairs are planned."
+    why: "Water reaches inside the house and damages materials that do not tolerate it."
+    assumptions: ["Locally available materials; reviewer to list suitable ones"]
+    caution: "Do not alter load-bearing parts without professional advice."
+    priority: 3
+    safe_under_referral: false
+    source_or_reviewer: "Wet floodproofing concept, FEMA P-312. Local materials TBD."
+    reviewed: false
+
+  - id: R08
+    name: "Household flood plan"
+    when:
+      all:
+        - {field: flood_frequency_per_year, op: ">=", value: 1}
+    recommend: "Agree a household and neighbour plan: a safe place, where to keep valuables and documents, who to contact. Include children, elderly or disabled household members if present."
+    why: "Repeated flooding means preparation lowers risk whatever building changes are made."
+    assumptions: []
+    caution: "This does not replace official emergency guidance."
+    priority: 2
+    safe_under_referral: true
+    source_or_reviewer: "Community preparedness. Local NGO reviewer TBD."
+    reviewed: false
