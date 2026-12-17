@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import type { Assessment } from "../engine/evaluate";
 import { AssessmentForm } from "./AssessmentForm";
+import { Footer } from "./Footer";
 import { Landing } from "./Landing";
 import { Logo } from "./Logo";
 import { Records } from "./Records";
 import { Results } from "./Results";
 import { deleteRecord, listRecords, saveRecord, type HouseRecord, type Visibility } from "./storage";
+import { Waves } from "./Waves";
 
 const readRoute = () => window.location.hash.replace(/^#\/?/, "").split("/");
 
@@ -23,7 +25,7 @@ function useRoute() {
   return route;
 }
 
-export function App({ offlineReady }: { offlineReady: boolean }) {
+export function App() {
   const [page = "", id] = useRoute();
   const [records, setRecords] = useState<HouseRecord[] | null>(null);
   const [storageFailed, setStorageFailed] = useState(false);
@@ -50,6 +52,12 @@ export function App({ offlineReady }: { offlineReady: boolean }) {
     if (section) section.scrollIntoView();
     else main.current?.focus({ preventScroll: true });
   }, [page, id]);
+
+  useEffect(() => {
+    if (!message) return;
+    const timer = setTimeout(() => setMessage(""), 6000);
+    return () => clearTimeout(timer);
+  }, [message]);
 
   // Clicking a section link again does not change the address, so scroll here.
   useEffect(() => {
@@ -130,13 +138,16 @@ export function App({ offlineReady }: { offlineReady: boolean }) {
     );
   } else if (page === "results" || page === "edit") {
     view = (
-      <div className="notice">
-        <h1>Record not found</h1>
-        <p>It may have been deleted, or saved in a different browser.</p>
-        <a className="button" href="#/records">
+      <section className="head">
+        <div>
+          <h1>Record not found</h1>
+          <p className="lead">It may have been deleted, or saved in a different browser.</p>
+        </div>
+        <a className="button primary big" href="#/records">
           Saved records
         </a>
-      </div>
+        <Waves />
+      </section>
     );
   } else if (page === "assess") {
     view = (
@@ -154,11 +165,10 @@ export function App({ offlineReady }: { offlineReady: boolean }) {
 
   return (
     <>
-      <header className={landing ? "on-sky" : undefined}>
+      <header>
         <a className="brand" href="#/">
           <Logo />
           <span>FloodCommons</span>
-          <small>Early prototype</small>
         </a>
         <nav aria-label="Main">
           <a className="wide-only" href="#/home/how">
@@ -175,27 +185,21 @@ export function App({ offlineReady }: { offlineReady: boolean }) {
           </a>
         </nav>
       </header>
-      <main ref={main} tabIndex={-1} className={landing ? "full" : undefined}>
+      <main ref={main} tabIndex={-1}>
         {storageFailed && (
           <p className="notice" role="alert">
             This browser is not letting FloodCommons save records. You can still see results, but they
             will be lost when you close the page.
           </p>
         )}
-        <p role="status" className={message ? "status" : "sr-only"}>
+        <p role="status" className={message ? "toast" : "sr-only"}>
           {message}
         </p>
         <div className="view" key={`${page === "home" ? "" : page}/${landing ? "" : id}`}>
           {view}
         </div>
       </main>
-      <footer className={landing ? "deep" : undefined}>
-        <p>
-          <strong>Early prototype. Synthetic data only.</strong> FloodCommons does not certify that any
-          building is safe and does not predict floods.
-        </p>
-        {offlineReady && <p>Ready to use without internet.</p>}
-      </footer>
+      <Footer />
     </>
   );
 }

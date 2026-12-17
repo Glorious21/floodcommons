@@ -1,18 +1,22 @@
 import { evaluate, type Option } from "../engine/evaluate";
 import { displayValue, LABELS, withLabels } from "./fields";
+import { headline } from "./headline";
 import { HouseDiagram } from "./HouseDiagram";
+import { HouseScene } from "./HouseScene";
 import { library, NOTHING_MATCHED } from "./library";
 import { downloadReport } from "./report";
+import { RuleIcon } from "./RuleIcon";
 import type { HouseRecord } from "./storage";
+import { Waves } from "./Waves";
 
 function OptionCard({ option, position }: { option: Option; position: number }) {
   return (
     <li className="option">
       <div className="what">
-        <span className="numeral" aria-hidden="true">
-          {position}
-        </span>
-        <h3>{option.name}</h3>
+        <RuleIcon id={option.rule_id} />
+        <h3>
+          <span className="numeral">{position}</span> {option.name}
+        </h3>
         {option.label && <p className="general">{option.label}</p>}
         <p>{option.recommend}</p>
         <p className="trace">
@@ -21,8 +25,11 @@ function OptionCard({ option, position }: { option: Option; position: number }) 
         </p>
       </div>
       <dl>
-        <dt>Why it matched</dt>
-        <dd>{option.why}</dd>
+        <div>
+          <dt>Why it matched</dt>
+          <dd>{option.why}</dd>
+        </div>
+        <div>
         <dt>This assumes</dt>
         <dd>
           {option.assumptions.length > 1 ? (
@@ -35,8 +42,11 @@ function OptionCard({ option, position }: { option: Option; position: number }) 
             (option.assumptions[0] ?? "Nothing listed in the rules file")
           )}
         </dd>
-        <dt className="careful">Caution</dt>
-        <dd>{option.caution}</dd>
+        </div>
+        <div className="careful">
+          <dt>Caution</dt>
+          <dd>{option.caution}</dd>
+        </div>
       </dl>
     </li>
   );
@@ -50,12 +60,6 @@ export function Results({ record }: { record: HouseRecord }) {
   const inside = derived?.water_above_floor_cm ?? 0;
   const edit = `#/edit/${record.id}`;
 
-  let title = "More information needed";
-  if (referral) title = "See a qualified professional first";
-  else if (result.status === "no_flooding") title = "No flooding recorded";
-  else if (hasOptions && result.options.length === 0) title = "No option matched";
-  else if (hasOptions) title = `${result.options.length} ${result.options.length === 1 ? "option" : "options"} to compare`;
-
   let text = NOTHING_MATCHED;
   if (referral) text = referral.message;
   else if (hasOptions && result.options.length) text = "The most important come first. Each one shows the rule behind it.";
@@ -63,18 +67,15 @@ export function Results({ record }: { record: HouseRecord }) {
 
   return (
     <>
-      <p className="demo-banner" role="note">
-        {library.meta.banner_text}
-      </p>
-
       <section className={`verdict ${referral ? "referral" : ""}`}>
+        <div className="told">
         <div role={referral ? "alert" : undefined}>
           <p className="trace">
             Record {record.number}
             {referral && `, rule ${referral.rule_id}`}
             {result.status === "insufficient_evidence" && `, rule ${result.rule_id}`}
           </p>
-          <h1>{title}</h1>
+          <h1>{headline(result)}</h1>
           <p className="lead">{text}</p>
         </div>
         {derived && (
@@ -103,7 +104,15 @@ export function Results({ record }: { record: HouseRecord }) {
             Sharing and deleting
           </a>
         </div>
+        </div>
+        <HouseScene assessment={record.assessment} labels />
+        <Waves />
       </section>
+
+      <div className="content">
+        <p className="notice-line" role="note">
+          {library.meta.banner_text}
+        </p>
 
       {hasOptions && result.options.length > 0 && (
         <section>
@@ -158,6 +167,7 @@ export function Results({ record }: { record: HouseRecord }) {
           </div>
         </div>
       </section>
+      </div>
     </>
   );
 }

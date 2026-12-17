@@ -23,6 +23,7 @@ export function HouseScene({ assessment, labels = false }: { assessment: Assessm
     floor: read(assessment, "floor_height_cm", 20),
     socket: read(assessment, "lowest_electrical_point_cm", 60),
     stilt: assessment.housing_type === "stilt",
+    wall: String(assessment.wall_material ?? ""),
   };
   const latest = useRef(values);
   latest.current = values;
@@ -76,7 +77,7 @@ export function HouseScene({ assessment, labels = false }: { assessment: Assessm
     };
   }, []);
 
-  useEffect(() => scene.current?.set(latest.current), [values.flood, values.floor, values.socket, values.stilt]);
+  useEffect(() => scene.current?.set(latest.current), [values.flood, values.floor, values.socket, values.stilt, values.wall]);
 
   if (state === "failed") return <HouseDiagram assessment={assessment} />;
 

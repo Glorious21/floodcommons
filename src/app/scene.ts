@@ -1,9 +1,9 @@
 // The 3D waterfront house. Loaded only when needed, so the rest of the app stays small.
 // One scene unit is 100 cm, and y = 0 is outside ground level.
 import {
-  BoxGeometry, BufferAttribute, Color, CylinderGeometry, DirectionalLight, DoubleSide, ExtrudeGeometry,
+  BoxGeometry, BufferAttribute, CanvasTexture, Color, CylinderGeometry, DirectionalLight, DoubleSide, ExtrudeGeometry,
   Group, HemisphereLight, MathUtils, Mesh, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera,
-  PlaneGeometry, Scene, Shape, SphereGeometry, Vector3, WebGLRenderer,
+  PlaneGeometry, Scene, Shape, SphereGeometry, SRGBColorSpace, Vector3, WebGLRenderer,
   type BufferGeometry, type Object3D,
 } from "three";
 
@@ -12,12 +12,55 @@ export interface SceneValues {
   floor: number;
   socket: number;
   stilt: boolean;
+  wall: string;
 }
 export type Anchors = Record<"flood" | "floor" | "socket", [number, number]>;
 
 const WALL = 2.2;
 const BED = -0.5;
 const LOW_WATER = -0.2;
+
+// Wall patterns, each drawn once when it is first chosen.
+function drawWall(kind: string) {
+  const size = 512;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  const pen = canvas.getContext("2d")!;
+  const fill = (color: string, x = 0, y = 0, w = size, h = size) => {
+    pen.fillStyle = color;
+    pen.fillRect(x, y, w, h);
+  };
+  if (kind === "brick" || kind === "sandcrete_block") {
+    const brick = kind === "brick";
+    const [w, h, joint] = brick ? [52, 24, 4] : [104, 52, 5];
+    const tones = brick ? ["#b4583a", "#a84e33", "#bf6646"] : ["#cdc7b6", "#c3bdab", "#d6d1c2"];
+    fill(brick ? "#d9c9b4" : "#a59f8e");
+    for (let row = 0; row * h! < size; row++) {
+      for (let i = -1; i * w! < size; i++) {
+        fill(tones[(row * 7 + i * 5 + 5) % 3]!, i * w! + (row % 2 ? w! / 2 : 0), row * h!, w! - joint!, h! - joint!);
+      }
+    }
+  } else if (kind === "timber") {
+    const tones = ["#a8703f", "#9a6336", "#b57d4a", "#a06a3a"];
+    for (let i = 0; i < 13; i++) {
+      fill(tones[(i * 3) % 4]!, i * 40, 0, 40, size);
+      fill("#5f3a1f", i * 40, 0, 4, size);
+    }
+  } else if (kind === "zinc_sheet") {
+    for (let x = 0; x < size; x++) {
+      const light = 178 + Math.round(Math.sin(x / 3.2) * 26);
+      fill(`rgb(${light - 12},${light},${light + 2})`, x, 0, 1, size);
+    }
+    fill("rgba(181,103,63,.55)", 120, 0, 46, size);
+  } else if (kind === "concrete") {
+    fill("#bfc5c2");
+    for (const y of [170, 340]) fill("#a4aba8", 0, y, size, 4);
+  } else fill("#fbf4e4");
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  texture.anisotropy = 8;
+  return texture;
+}
 
 export function createScene(
   canvas: HTMLCanvasElement,
@@ -35,7 +78,9 @@ export function createScene(
 
   const paint = (color: number, roughness = 0.85) => new MeshStandardMaterial({ color, roughness });
   const ink = paint(0x0b2b2f);
-  const wallPaint = paint(0xfbf4e4);
+  const wallPaint = paint(0xffffff);
+  const walls = new Map<string, CanvasTexture>();
+  let wallShown: string | null = null;
   const band = paint(0x1f9c93);
   const coral = paint(0xee5a3a);
   const timber = paint(0x7b4a2d);
@@ -75,7 +120,7 @@ export function createScene(
   house.add(body);
   const deck = add(box(3, 0.07, 2.4), timber, body, 0, -0.035, 0);
   add(box(2.6, WALL, 2), wallPaint, body, 0, WALL / 2, 0);
-  add(box(2.62, 0.55, 2.02), band, body, 0, 0.275, 0);
+  const stripe = add(box(2.62, 0.55, 2.02), band, body, 0, 0.275, 0);
   add(box(0.66, 1.46, 0.04), white, body, -0.6, 0.73, 1.01);
   add(box(0.54, 1.38, 0.06), coral, body, -0.6, 0.69, 1.02);
   add(new SphereGeometry(0.03, 8, 8), yellow, body, -0.42, 0.7, 1.07);
@@ -213,6 +258,13 @@ export function createScene(
     if (Math.abs(turn - turnTarget) > 0.001) moving = true;
     world.rotation.y = turn + (still ? 0 : Math.sin(t * 0.25) * 0.05);
 
+    if (wallShown !== target.wall) {
+      wallShown = target.wall;
+      if (!walls.has(wallShown)) walls.set(wallShown, drawWall(wallShown));
+      wallPaint.map = walls.get(wallShown)!;
+      wallPaint.needsUpdate = true;
+      stripe.visible = ["", "other", "concrete"].includes(wallShown);
+    }
     const raised = Math.max(now.floor, 0.001);
     plinth.visible = !target.stilt;
     plinth.scale.y = raised;
@@ -289,7 +341,9 @@ export function createScene(
           item.material.dispose();
         }
       });
+      walls.forEach((texture) => texture.dispose());
       renderer.dispose();
+      renderer.forceContextLoss();
     },
   };
 }

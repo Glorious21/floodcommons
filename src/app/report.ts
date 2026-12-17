@@ -52,7 +52,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;border-bottom:1p
 td{font-weight:700}section{break-inside:avoid}</style></head><body>
 <p class="box demo">${escape(library.meta.banner_text)}</p>
 <h1>FloodCommons report: Record ${record.number}</h1>
-<p>Early prototype. Synthetic data only. Updated ${escape(new Date(record.updatedAt).toLocaleString("en-GB"))}. Rules version ${escape(library.meta.version)}.</p>
+<p>Updated ${escape(new Date(record.updatedAt).toLocaleString("en-GB"))}. Rules version ${escape(library.meta.version)}.</p>
 <h2>Result</h2>${resultHtml(result)}${derived}
 <h2>Answers</h2>${table(answers)}
 <p>FloodCommons supports decisions. It does not certify that any building is safe or structurally sound, and it does not predict floods.</p>

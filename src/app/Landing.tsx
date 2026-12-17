@@ -3,11 +3,11 @@ import { evaluate } from "../engine/evaluate";
 import { EXAMPLES } from "./examples";
 import { HouseScene, reducedMotion } from "./HouseScene";
 import { library } from "./library";
+import { Waves } from "./Waves";
 
 const SAMPLE = EXAMPLES[0]!.answers;
 const START = 45;
 const MOST = 150;
-const CODE = "https://github.com/Glorious21/floodcommons";
 
 function FloodTheHouse() {
   const [depth, setDepth] = useState(() => (reducedMotion() ? START : 0));
@@ -73,7 +73,6 @@ function FloodTheHouse() {
                 : "Raise the water to see what changes."}
           </span>
         </div>
-        <p className="small">{library.meta.banner_text}</p>
       </div>
     </>
   );
@@ -84,15 +83,6 @@ const STEPS = [
   { title: "Set the water", text: "Give three heights, all measured from the ground outside. The house on screen moves with your numbers." },
   { title: "Compare your options", text: "See what matches, why it matched, what it assumes and what to be careful about. Save it as a report." },
 ];
-
-function Waves() {
-  return (
-    <svg className="surface" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0 50c180-50 300-50 480-10s300 50 480 10 300-40 480 0v40H0z" />
-      <path d="M0 64c200-36 320-30 480 0s320 30 480 0 320-30 480 4v22H0z" />
-    </svg>
-  );
-}
 
 export function Landing() {
   const rules = [...library.rules].sort((a, b) => a.priority - b.priority || (a.id < b.id ? -1 : 1));
@@ -199,17 +189,13 @@ export function Landing() {
 
       <div className="deep-water">
         <Waves />
-        <section className="band limits">
+        <section id="limits" className="band limits">
           <h2>What it will not do</h2>
           <ul>
             <li>Tell you a building is safe or structurally sound.</li>
             <li>Predict the next flood.</li>
             <li>Replace an architect, engineer or electrician.</li>
           </ul>
-          <p>
-            This is an early prototype that uses made-up data. Its guidance has not been checked for Lagos
-            waterfront construction.
-          </p>
         </section>
 
         <section className="band close">
@@ -217,9 +203,6 @@ export function Landing() {
           <a className="button primary big" href="#/assess">
             Check a house
           </a>
-          <p>
-            Open source. <a href={CODE}>Read the code and the rules</a>
-          </p>
         </section>
       </div>
     </div>

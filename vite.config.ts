@@ -12,7 +12,7 @@ export default defineConfig({
       manifest: {
         name: "FloodCommons (early prototype)",
         short_name: "FloodCommons",
-        description: "Compare flood-adaptation options for a house. Synthetic data only.",
+        description: "Compare flood-adaptation options for a house.",
         theme_color: "#0a6c73",
         background_color: "#0a6c73",
         display: "standalone",

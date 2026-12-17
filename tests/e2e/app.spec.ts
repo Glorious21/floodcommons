@@ -25,10 +25,9 @@ test("the landing page runs the real rules as the water rises", async ({ page })
   await expect(page.getByText("See a qualified professional first")).toBeVisible();
   await slider.fill("0");
   await expect(page.getByText("No flooding recorded")).toBeVisible();
-  await expect(page.getByText(BANNER)).toBeVisible();
   // Twice: the link must still work after scrolling away.
   for (let i = 0; i < 2; i++) {
-    await page.getByRole("link", { name: "The rules", exact: true }).click();
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "The rules" }).click();
     await expect(page.getByRole("heading", { name: "Every answer comes from a rule you can read" })).toBeInViewport();
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await expect(slider).toBeInViewport();
@@ -62,7 +61,7 @@ test("without consent the form is locked and nothing is stored", async ({ page }
   ).toBeVisible();
   await expect(page.getByRole("button", { name: "Continue" })).toBeDisabled();
   await expect(page.getByRole("button", { name: "Deep flood" })).toBeDisabled();
-  await page.getByRole("link", { name: "Saved records" }).click();
+  await page.getByRole("link", { name: "Saved records" }).first().click();
   await expect(page.getByText("No records are saved on this device.")).toBeVisible();
 });
 
@@ -105,7 +104,7 @@ test("impossible numbers are explained and not saved", async ({ page }) => {
   await next(page);
   await expect(page.getByText("Enter a number from 0 to 300.")).toBeVisible();
   await expect(page.getByLabel("Highest flood level", { exact: true })).toBeFocused();
-  await page.getByRole("link", { name: "Saved records" }).click();
+  await page.getByRole("link", { name: "Saved records" }).first().click();
   await expect(page.getByText("No records are saved on this device.")).toBeVisible();
 });
 
@@ -140,7 +139,7 @@ test("works with the internet off, including after reopening", async ({ page, co
     }
   });
   await page.goto("./");
-  await expect(page.getByText("Ready to use without internet.")).toBeVisible();
+  await page.evaluate(async () => void (await navigator.serviceWorker.ready));
   await context.setOffline(true);
   const reopened = await context.newPage();
   await page.close();

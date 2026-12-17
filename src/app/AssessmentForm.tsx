@@ -2,8 +2,9 @@ import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 
 import { findInvalid, type Assessment } from "../engine/evaluate";
 import { ChoiceIcon } from "./ChoiceIcon";
 import { EXAMPLES } from "./examples";
-import { LABELS, valueLabel } from "./fields";
+import { displayValue, LABELS, valueLabel } from "./fields";
 import { HouseScene } from "./HouseScene";
+import { HouseThumb } from "./HouseThumb";
 import { library } from "./library";
 
 interface Props {
@@ -13,6 +14,16 @@ interface Props {
 }
 
 const { allowed_values, validation } = library.fields;
+
+// Answers the 3D house cannot show by itself, or not clearly.
+const SO_FAR = [
+  "housing_type",
+  "wall_material",
+  "building_condition",
+  "drainage_condition",
+  "flood_frequency_per_year",
+  "occupants",
+];
 
 const STEPS = [
   { name: "Consent", title: "First, your consent", fields: [] },
@@ -78,9 +89,11 @@ export function AssessmentForm({ initial, editing, onSubmit }: Props) {
       set(field, known === null ? Math.max(min, 0) : Math.min(max, Math.max(min, known + amount)));
     const error = errors[field];
     return (
-      <div className="field">
-        <label htmlFor={field}>{LABELS[field]}</label>
-        {help(field, text)}
+      <div className={`field measure ${slider ? "" : "lone"}`}>
+        <div>
+          <label htmlFor={field}>{LABELS[field]}</label>
+          {help(field, text)}
+        </div>
         <div className="number">
           <button type="button" aria-label={`Lower: ${LABELS[field]}`} onClick={() => nudge(-by)}>
             <span aria-hidden="true">−</span>
@@ -139,6 +152,7 @@ export function AssessmentForm({ initial, editing, onSubmit }: Props) {
             <label key={label}>
               <input type="radio" name={field} checked={answers[field] === value} onChange={() => set(field, value)} />
               {icons && <ChoiceIcon type={String(value)} />}
+              {field === "wall_material" && <i className={`swatch ${String(value)}`} />}
               <span>{label}</span>
             </label>
           ))}
@@ -148,7 +162,20 @@ export function AssessmentForm({ initial, editing, onSubmit }: Props) {
   };
 
   return (
-    <form ref={form} onSubmit={next} noValidate className="wizard">
+    <div className={`wizard ${step === 2 ? "measuring" : ""}`}>
+      <div className="build">
+        <div>
+          <HouseScene assessment={answers} labels />
+          <ul className="so-far" aria-hidden="true">
+            {SO_FAR.filter((field) => answers[field] !== undefined && answers[field] !== null).map((field) => (
+              <li key={field}>
+                {LABELS[field]} <b>{displayValue(field, answers[field])}</b>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <form ref={form} onSubmit={next} noValidate>
       <ol className="progress" aria-label="Steps">
         {STEPS.slice(first).map((s, i) => {
           const index = i + first;
@@ -182,7 +209,8 @@ export function AssessmentForm({ initial, editing, onSubmit }: Props) {
               <div>
                 {EXAMPLES.map((example) => (
                   <button key={example.name} type="button" onClick={() => onSubmit({ ...example.answers, consent: true })}>
-                    {example.name}
+                    <HouseThumb assessment={example.answers} />
+                    <span>{example.name}</span>
                   </button>
                 ))}
               </div>
@@ -199,18 +227,13 @@ export function AssessmentForm({ initial, editing, onSubmit }: Props) {
         )}
 
         {step === 2 && (
-          <div className="heights">
-            <div className="stage">
-              <HouseScene assessment={answers} labels />
-            </div>
-            <div className="controls">
+          <>
               <p>Measure each one up from the ground outside, at the wall of the house.</p>
               {number("flood_depth_outside_cm", "cm", "The worst flood you remember. Use a water mark if there is one.", 200)}
               {number("floor_height_cm", "cm", "Up to the finished floor inside.", 200)}
               {number("lowest_electrical_point_cm", "cm", "The lowest socket, switch or meter board.", 200)}
               {choices("flood_mark_source")}
-            </div>
-          </div>
+          </>
         )}
 
         {step === 3 && (
@@ -244,6 +267,7 @@ export function AssessmentForm({ initial, editing, onSubmit }: Props) {
           {!last ? "Continue" : editing === null ? "See the options" : "Save and see the options"}
         </button>
       </div>
-    </form>
+      </form>
+    </div>
   );
 }
