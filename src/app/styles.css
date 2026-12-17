@@ -314,6 +314,40 @@ summary { font-weight: 700; cursor: pointer; padding: .5rem 0; }
 .public-view dl { display: grid; gap: .9rem; }
 .public-view dd { font: 750 1.4rem/1.2 var(--display); color: #fff; }
 
+/* Assistant */
+textarea, .ask input { font: inherit; width: 100%; color: inherit; background: #fff; border: 2px solid #8aa5a3; border-radius: 14px; padding: .8rem 1rem; }
+textarea { resize: vertical; display: block; }
+.note-reader { display: grid; gap: .9rem; background: var(--panel); border-radius: 20px; padding: 1.4rem; }
+.note-reader > label, .ask label { font: 700 1.25rem/1.25 var(--display); }
+.note-reader > .help { margin-top: -.6rem; }
+.note-reader [aria-live] { display: grid; gap: .9rem; justify-items: start; }
+.note-reader [aria-live]:empty { display: none; }
+.suggestions { list-style: none; padding: 0; width: 100%; border-top: 1px solid var(--line); }
+.suggestions li { border-bottom: 1px solid var(--line); }
+.suggestions label { display: flex; gap: .9rem; padding: .8rem .2rem; cursor: pointer; }
+.suggestions input { width: 1.6rem; height: 1.6rem; margin: .1rem 0 0; flex: none; accent-color: var(--lagoon); }
+.suggestions b { margin-left: .3rem; }
+.suggestions q { display: block; color: var(--muted); }
+.ask { background: var(--panel); border-radius: 24px; padding: clamp(1.3rem, 4vw, 2.5rem); box-shadow: 0 14px 34px rgb(4 38 43 / .1); justify-items: start; }
+.ask form, .log { width: 100%; display: grid; gap: .8rem; }
+.ask form > div { display: flex; gap: .7rem; }
+.ask input { flex: 1; min-width: 0; }
+.tries { display: flex; flex-wrap: wrap; gap: .5rem; }
+.tries button { border: 0; background: var(--lagoon-pale); font-weight: 500; }
+.log { gap: 2rem; }
+.log > div { display: grid; gap: 1rem; border-top: 1px solid var(--line); padding-top: 1.5rem; }
+.refusal { background: var(--lagoon-pale); border-radius: 14px; padding: 1rem 1.2rem; font-weight: 650; max-width: 44rem; }
+.cited { display: grid; gap: .7rem; max-width: 50rem; }
+.cited h3 span { color: var(--lagoon); }
+.cited dl { display: grid; gap: .6rem; }
+.cited dl > div { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: .2rem 1rem; }
+.cited dt { font-weight: 700; }
+.setup { display: grid; gap: .6rem; padding-left: 1.4rem; max-width: 44rem; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: .92em; background: var(--lagoon-pale); border-radius: 6px; padding: .1rem .4rem; overflow-wrap: anywhere; }
+.can { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 2rem; }
+.can li { display: grid; gap: .4rem; align-content: start; }
+@media (max-width: 40rem) { .cited dl > div { grid-template-columns: minmax(0, 1fr); } .ask form > div { flex-direction: column; } }
+
 .diagram { background: #dcefee; border-radius: 22px; overflow: hidden; }
 .diagram svg { display: block; width: 100%; height: auto; }
 .diagram text { font: 700 14px "Atkinson Hyperlegible Next Variable", system-ui, sans-serif; fill: var(--ink); paint-order: stroke; stroke: #dcefee; stroke-width: 4px; stroke-linejoin: round; }

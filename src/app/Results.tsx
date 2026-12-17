@@ -124,6 +124,9 @@ export function Results({ record }: { record: HouseRecord }) {
               Only the first {library.output_rules.max_shown} are shown. Also matched: {result.cut_off.join(", ")}.
             </p>
           )}
+          <p>
+            Not sure why something is here? <a href={`#/assistant/${record.id}`}>Ask about this result</a>
+          </p>
         </section>
       )}
 

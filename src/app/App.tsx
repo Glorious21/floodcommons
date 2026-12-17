@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Assessment } from "../engine/evaluate";
 import { AssessmentForm } from "./AssessmentForm";
+import { Assistant } from "./Assistant";
 import { Footer } from "./Footer";
 import { Landing } from "./Landing";
 import { Logo } from "./Logo";
@@ -125,6 +126,8 @@ export function App() {
         onDelete={(record) => void remove(record)}
       />
     );
+  } else if (page === "assistant") {
+    view = <Assistant record={current} />;
   } else if (page === "results" && current) {
     view = <Results record={current} />;
   } else if (page === "edit" && current) {
@@ -176,6 +179,9 @@ export function App() {
           </a>
           <a className="wide-only" href="#/home/rules">
             The rules
+          </a>
+          <a className="wide-only" href="#/assistant" aria-current={page === "assistant" ? "page" : undefined}>
+            Assistant
           </a>
           <a href="#/records" aria-current={page === "records" ? "page" : undefined}>
             Saved records{known.length > 0 && ` (${known.length})`}

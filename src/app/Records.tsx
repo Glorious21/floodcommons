@@ -66,7 +66,7 @@ function RecordCard({ record, onVisibility, onDelete }: { record: HouseRecord } 
           ))}
         </dl>
         <fieldset className="levels">
-          <legend>Who could see it</legend>
+          <legend>Who could see it, once sharing exists</legend>
           <div>
             {LEVELS.map(({ value, name, icon }) => (
               <label key={value}>
@@ -85,7 +85,8 @@ function RecordCard({ record, onVisibility, onDelete }: { record: HouseRecord } 
           </div>
         </fieldset>
         <p className="meaning" aria-live="polite">
-          {LEVELS.find((level) => level.value === record.visibility)?.meaning}
+          {LEVELS.find((level) => level.value === record.visibility)?.meaning}{" "}
+          {record.visibility !== "private" && "For now it stays on this device."}
         </p>
 
         {confirming ? (

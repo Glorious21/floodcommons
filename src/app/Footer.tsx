@@ -15,6 +15,7 @@ export function Footer() {
           <h2>Use it</h2>
           <a href="#/assess">Check a house</a>
           <a href="#/records">Saved records</a>
+          <a href="#/assistant">Ask the assistant</a>
         </nav>
         <nav aria-label="Learn more">
           <h2>Learn more</h2>

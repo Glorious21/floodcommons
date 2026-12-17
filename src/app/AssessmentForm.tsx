@@ -6,6 +6,7 @@ import { displayValue, LABELS, valueLabel } from "./fields";
 import { HouseScene } from "./HouseScene";
 import { HouseThumb } from "./HouseThumb";
 import { library } from "./library";
+import { NoteReader } from "./NoteReader";
 
 interface Props {
   initial: Assessment;
@@ -204,6 +205,14 @@ export function AssessmentForm({ initial, editing, onSubmit }: Props) {
               </span>
             </label>
             {!consent && <p className="help">{library.consent_message}</p>}
+            {consent && (
+              <NoteReader
+                onApprove={(approved) => {
+                  setAnswers((old) => ({ ...old, ...approved }));
+                  setStep(1);
+                }}
+              />
+            )}
             <fieldset className="field samples" disabled={!consent}>
               <legend>In a hurry? Open a made-up house</legend>
               <div>
