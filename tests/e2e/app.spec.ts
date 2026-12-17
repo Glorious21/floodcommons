@@ -1,14 +1,13 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 
-const BANNER =
-  "DEMO VALUES - NOT ENGINEERING GUIDANCE. Rules not yet reviewed by a qualified professional.";
 
 async function runExample(page: Page, name: string) {
   await page.goto("./#/assess");
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name, exact: true }).click();
-  await expect(page.getByText(BANNER)).toBeVisible();
+  await expect(page).toHaveURL(/#\/results\//);
+  await expect(page.locator(".verdict")).toBeVisible();
 }
 const ruleIds = async (page: Page) =>
   (await page.locator(".option .trace").allTextContents()).map((t) => t.match(/R\d\d/)![0]);
@@ -50,7 +49,8 @@ test("a person can answer every step by hand", async ({ page }) => {
   await page.getByRole("radio", { name: "Blocked", exact: true }).check();
   await next(page);
   await page.getByRole("button", { name: "See the options" }).click();
-  await expect(page.getByText(BANNER)).toBeVisible();
+  await expect(page).toHaveURL(/#\/results\//);
+  await expect(page.locator(".verdict")).toBeVisible();
   expect(await ruleIds(page)).toEqual(["R02", "R04", "R03", "R08", "R05"]);
 });
 
@@ -147,7 +147,8 @@ test("works with the internet off, including after reopening", async ({ page, co
   const downloading = reopened.waitForEvent("download");
   await reopened.getByRole("button", { name: "Download report" }).click();
   const html = readFileSync(await (await downloading).path(), "utf8");
-  expect(html).toContain(BANNER);
+  // Every option must still say whether a professional has reviewed its rule.
+  expect(html).toContain("<strong>Professional review:</strong> Not reviewed");
   expect(html).toContain("Professional referral");
   expect(html).toContain("R06");
   expect(outside).toEqual([]);

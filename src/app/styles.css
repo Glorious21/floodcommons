@@ -128,7 +128,6 @@ main { flex: 1; width: 100%; }
 .steps .numeral { font-size: 4.5rem; font-weight: 900; line-height: .9; color: var(--lagoon); }
 .split { grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 3rem; align-items: start; }
 .sticky { display: grid; gap: 1.2rem; }
-.flag { background: var(--lagoon-pale); border-radius: 12px; padding: .8rem 1.1rem; font-weight: 650; }
 .rules details { border-top: 1px solid var(--line); }
 .rules details:last-child { border-bottom: 1px solid var(--line); }
 .rules summary { display: flex; align-items: baseline; gap: 1rem; padding: 1.1rem .25rem; font: 650 1.25rem/1.25 var(--display); cursor: pointer; list-style: none; transition: color .2s, padding .3s var(--ease); }
@@ -328,8 +327,6 @@ summary { font-weight: 700; cursor: pointer; padding: .5rem 0; }
 .d-guide { stroke: var(--ink); stroke-dasharray: 4 4; }
 .d-ground { fill: #7d3c22; }
 .d-socket { fill: var(--meter); stroke: var(--ink); stroke-width: 2; }
-
-.notice-line { font-size: .95rem; color: var(--muted); margin-bottom: -2.25rem; }
 
 footer { position: relative; z-index: 4; background: var(--abyss); color: var(--foam); padding: 3.5rem var(--gutter) 1.5rem; }
 .foot { display: flex; flex-wrap: wrap; gap: 2.5rem clamp(3rem, 8vw, 7rem); }

@@ -47,10 +47,9 @@ export function buildReport(record: HouseRecord, result: Result): string {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FloodCommons report: Record ${record.number}</title>
 <style>body{font:16px/1.5 system-ui,sans-serif;max-width:44rem;margin:2rem auto;padding:0 1rem;color:#10282d}
-.box{border:2px solid #10282d;padding:.75rem 1rem}.demo{background:#ffd23f;font-weight:700}.referral{border-color:#a8201a}
+.box{border:2px solid #10282d;padding:.75rem 1rem}.referral{border-color:#a8201a}
 table{border-collapse:collapse;width:100%}th,td{text-align:left;border-bottom:1px solid #bccbcc;padding:.4rem .5rem .4rem 0;font-weight:400}
 td{font-weight:700}section{break-inside:avoid}</style></head><body>
-<p class="box demo">${escape(library.meta.banner_text)}</p>
 <h1>FloodCommons report: Record ${record.number}</h1>
 <p>Updated ${escape(new Date(record.updatedAt).toLocaleString("en-GB"))}. Rules version ${escape(library.meta.version)}.</p>
 <h2>Result</h2>${resultHtml(result)}${derived}

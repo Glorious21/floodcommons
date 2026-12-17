@@ -133,7 +133,6 @@ export function Landing() {
               No hidden scoring. The app checks your answers against an open file of {rules.length} options and
               tells you which rule matched. Open one to see it.
             </p>
-            <p className="flag">None of these rules has been reviewed by a qualified professional yet.</p>
           </div>
           <div className="rules">
             {rules.map((rule) => (

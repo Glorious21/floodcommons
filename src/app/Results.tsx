@@ -110,9 +110,6 @@ export function Results({ record }: { record: HouseRecord }) {
       </section>
 
       <div className="content">
-        <p className="notice-line" role="note">
-          {library.meta.banner_text}
-        </p>
 
       {hasOptions && result.options.length > 0 && (
         <section>
