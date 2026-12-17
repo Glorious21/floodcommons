@@ -83,11 +83,11 @@ test("a record can be shared, corrected, reloaded and deleted", async ({ page })
   await expect(page.getByText("No records are saved on this device.")).toBeVisible();
 });
 
-test("works with the internet off, including after reopening", async ({ page, context }) => {
+test("works with the internet off, including after reopening", async ({ page, context, baseURL }) => {
   const outside: string[] = [];
   context.on("request", (r) => {
     // Web traffic only: Edge's own edge:// pages are not requests made by the app.
-    if (/^(https?|wss?):/.test(r.url()) && !r.url().startsWith("http://localhost:4173/")) {
+    if (/^(https?|wss?):/.test(r.url()) && !r.url().startsWith(baseURL!)) {
       outside.push(r.url());
     }
   });
