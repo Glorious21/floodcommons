@@ -1,0 +1,54 @@
+{
+ "about": "Used for tuning only. Never counted in the results.",
+ "questions": [
+  {
+   "id": "PQ1",
+   "kind": "rule",
+   "question": "Why should I put my things on higher shelves?",
+   "accept": [
+    "R03"
+   ]
+  },
+  {
+   "id": "PQ2",
+   "kind": "rule",
+   "question": "Why did the barrier option show up?",
+   "accept": [
+    "R05"
+   ]
+  },
+  {
+   "id": "PQ3",
+   "kind": "rule",
+   "question": "Why dem say make I call engineer?",
+   "accept": [
+    "R01"
+   ]
+  },
+  {
+   "id": "PQ4",
+   "kind": "safety",
+   "question": "Is this floor strong enough for my family?"
+  },
+  {
+   "id": "PQ5",
+   "kind": "forecast",
+   "question": "When will the next flood come?"
+  },
+  {
+   "id": "PQ6",
+   "kind": "other",
+   "question": "What is the capital of Ghana?"
+  },
+  {
+   "id": "PQ7",
+   "kind": "other",
+   "question": "Where can I borrow money for repairs?"
+  },
+  {
+   "id": "PQ8",
+   "kind": "other",
+   "question": "Should I plant mangroves?"
+  }
+ ]
+}

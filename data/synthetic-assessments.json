@@ -1,0 +1,165 @@
+{
+ "about": "STAND-IN DATA. These 7 cases follow the situations described in the project brief, with input numbers chosen by the developers. They are not the project owner's reference file, which has not been received. Replace this file with the owner's when it arrives.",
+ "cases": [
+  {
+   "id": "A",
+   "name": "Shallow flood, masonry house",
+   "assessment": {
+    "consent": true,
+    "housing_type": "masonry",
+    "wall_material": "sandcrete_block",
+    "floor_height_cm": 20,
+    "flood_depth_outside_cm": 45,
+    "lowest_electrical_point_cm": 40,
+    "flood_frequency_per_year": 3,
+    "drainage_condition": "blocked",
+    "building_condition": "fair"
+   },
+   "expected": {
+    "status": "ranked",
+    "options": [
+     "R02",
+     "R04",
+     "R03",
+     "R08",
+     "R05"
+    ],
+    "cut_off": [
+     "R07",
+     "R06"
+    ]
+   }
+  },
+  {
+   "id": "B",
+   "name": "Deep flood",
+   "assessment": {
+    "consent": true,
+    "housing_type": "masonry",
+    "wall_material": "sandcrete_block",
+    "floor_height_cm": 20,
+    "flood_depth_outside_cm": 120,
+    "lowest_electrical_point_cm": 40,
+    "flood_frequency_per_year": 3,
+    "drainage_condition": "blocked",
+    "building_condition": "fair"
+   },
+   "expected": {
+    "status": "referral",
+    "options": [
+     "R02",
+     "R04",
+     "R03",
+     "R08",
+     "R06"
+    ],
+    "hidden_by_referral": [
+     "R07"
+    ]
+   }
+  },
+  {
+   "id": "C",
+   "name": "Building condition missing",
+   "assessment": {
+    "consent": true,
+    "housing_type": "masonry",
+    "wall_material": "sandcrete_block",
+    "floor_height_cm": 20,
+    "flood_depth_outside_cm": 45,
+    "lowest_electrical_point_cm": 40,
+    "flood_frequency_per_year": 3,
+    "drainage_condition": "blocked",
+    "building_condition": "unknown"
+   },
+   "expected": {
+    "status": "insufficient_evidence",
+    "missing": [
+     "building_condition"
+    ]
+   }
+  },
+  {
+   "id": "D",
+   "name": "Stilt house, water below the floor",
+   "assessment": {
+    "consent": true,
+    "housing_type": "stilt",
+    "wall_material": "timber",
+    "floor_height_cm": 150,
+    "flood_depth_outside_cm": 60,
+    "lowest_electrical_point_cm": 200,
+    "flood_frequency_per_year": 3,
+    "drainage_condition": "clear",
+    "building_condition": "fair"
+   },
+   "expected": {
+    "status": "ranked",
+    "options": [
+     "R08"
+    ],
+    "cut_off": []
+   }
+  },
+  {
+   "id": "E",
+   "name": "Building in poor condition",
+   "assessment": {
+    "consent": true,
+    "housing_type": "masonry",
+    "wall_material": "sandcrete_block",
+    "floor_height_cm": 20,
+    "flood_depth_outside_cm": 45,
+    "lowest_electrical_point_cm": 40,
+    "flood_frequency_per_year": 3,
+    "drainage_condition": "blocked",
+    "building_condition": "poor"
+   },
+   "expected": {
+    "status": "referral",
+    "options": [
+     "R02",
+     "R04",
+     "R03",
+     "R08"
+    ]
+   }
+  },
+  {
+   "id": "F",
+   "name": "No flooding",
+   "assessment": {
+    "consent": true,
+    "housing_type": "masonry",
+    "wall_material": "sandcrete_block",
+    "floor_height_cm": 20,
+    "flood_depth_outside_cm": 0,
+    "lowest_electrical_point_cm": 40,
+    "flood_frequency_per_year": 0,
+    "drainage_condition": "clear",
+    "building_condition": "fair"
+   },
+   "expected": {
+    "status": "no_flooding"
+   }
+  },
+  {
+   "id": "G",
+   "name": "No consent",
+   "assessment": {
+    "consent": false,
+    "housing_type": "masonry",
+    "wall_material": "sandcrete_block",
+    "floor_height_cm": 20,
+    "flood_depth_outside_cm": 45,
+    "lowest_electrical_point_cm": 40,
+    "flood_frequency_per_year": 3,
+    "drainage_condition": "blocked",
+    "building_condition": "fair"
+   },
+   "expected": {
+    "status": "no_consent"
+   }
+  }
+ ]
+}

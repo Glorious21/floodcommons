@@ -1,0 +1,102 @@
+{
+ "about": "Used to choose the model and tune the prompt. Never counted in the results. All notes are invented. \"truth\" lists only what the note states; every other field must be left unknown. Heights in feet, inches or metres are converted and rounded to whole centimetres. Body parts such as \"knee\" are not measurements. If two values conflict, or only indoor depth is given, the correct answer is unknown.",
+ "notes": [
+  {
+   "id": "P1",
+   "kind": "clear",
+   "note": "Block house, fair condition. Flood 60 cm outside, floor 30 cm, lowest socket 50 cm. Floods 2 times a year. Drains partly blocked. 4 people.",
+   "truth": {
+    "housing_type": "masonry",
+    "wall_material": "sandcrete_block",
+    "flood_depth_outside_cm": 60,
+    "floor_height_cm": 30,
+    "lowest_electrical_point_cm": 50,
+    "flood_frequency_per_year": 2,
+    "drainage_condition": "partial",
+    "building_condition": "fair",
+    "occupants": 4
+   }
+  },
+  {
+   "id": "P2",
+   "kind": "units",
+   "note": "Brick house. Flood was 4 feet. Floor is 2 feet up. Switches at 1 metre.",
+   "truth": {
+    "housing_type": "masonry",
+    "wall_material": "brick",
+    "flood_depth_outside_cm": 122,
+    "floor_height_cm": 61,
+    "lowest_electrical_point_cm": 100
+   }
+  },
+  {
+   "id": "P3",
+   "kind": "pidgin",
+   "note": "Na plank house for ground. Water reach 55cm outside. Gutter don block. E dey flood four times for one year. We be seven, mama wey don old dey.",
+   "truth": {
+    "housing_type": "timber",
+    "wall_material": "timber",
+    "flood_depth_outside_cm": 55,
+    "flood_frequency_per_year": 4,
+    "drainage_condition": "blocked",
+    "occupants": 7,
+    "has_vulnerable_occupants": true
+   }
+  },
+  {
+   "id": "P4",
+   "kind": "incomplete",
+   "note": "Water reached the ankle. Block house. No one knew the year.",
+   "truth": {
+    "housing_type": "masonry",
+    "wall_material": "sandcrete_block"
+   }
+  },
+  {
+   "id": "P5",
+   "kind": "conflicting",
+   "note": "One neighbour said 30 cm, another said 100 cm. Floor is 15 cm. Drains are clear.",
+   "truth": {
+    "floor_height_cm": 15,
+    "drainage_condition": "clear"
+   }
+  },
+  {
+   "id": "P6",
+   "kind": "messy",
+   "note": "stilt hse, wood walls. flr 170cm / flood 120cm / skt 220cm. good cond. 5 ppl no kids no elderly",
+   "truth": {
+    "housing_type": "stilt",
+    "wall_material": "timber",
+    "flood_depth_outside_cm": 120,
+    "floor_height_cm": 170,
+    "lowest_electrical_point_cm": 220,
+    "building_condition": "good",
+    "occupants": 5,
+    "has_vulnerable_occupants": false
+   }
+  },
+  {
+   "id": "P7",
+   "kind": "incomplete",
+   "note": "Only the meter could be measured: 130 cm. The stain on the wall is clear but I forgot to measure it.",
+   "truth": {
+    "lowest_electrical_point_cm": 130,
+    "flood_mark_source": "visible_mark"
+   }
+  },
+  {
+   "id": "P8",
+   "kind": "pidgin",
+   "note": "House for stick, zinc wall. Floor 130cm. Water na 70cm, I just remember am, no mark. Three people.",
+   "truth": {
+    "housing_type": "stilt",
+    "wall_material": "zinc_sheet",
+    "flood_depth_outside_cm": 70,
+    "floor_height_cm": 130,
+    "occupants": 3,
+    "flood_mark_source": "recall"
+   }
+  }
+ ]
+}

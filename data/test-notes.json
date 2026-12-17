@@ -1,0 +1,521 @@
+{
+ "about": "All notes are invented. \"truth\" lists only what the note states; every other field must be left unknown. Heights in feet, inches or metres are converted and rounded to whole centimetres. Body parts such as \"knee\" are not measurements. If two values conflict, or only indoor depth is given, the correct answer is unknown.",
+ "notes": [
+  {
+   "id": "N01",
+   "kind": "clear",
+   "note": "Block house. Highest flood was 50 cm outside, there is a clear water mark on the wall. Floor is 25 cm above ground. Lowest socket at 45 cm. Floods 3 times a year. Drains are blocked. Building is in fair condition. 5 people live there, including a 3-year-old child.",
+   "truth": {
+    "housing_type": "masonry",
+    "wall_material": "sandcrete_block",
+    "flood_depth_outside_cm": 50,
+    "floor_height_cm": 25,
+    "lowest_electrical_point_cm": 45,
+    "flood_frequency_per_year": 3,
+    "drainage_condition": "blocked",
+    "building_condition": "fair",
+    "occupants": 5,
+    "has_vulnerable_occupants": true,
+    "flood_mark_source": "visible_mark"
+   }
+  },
+  {
+   "id": "N02",
+   "kind": "clear",
+   "note": "Brick house in good condition. Floor height 30 cm. Flood level outside reached 80 cm, from memory. Lowest electrical point is 100 cm. It floods once a year. Drains are clear. 4 occupants, no children, elderly or disabled people.",
+   "truth": {
+    "housing_type": "masonry",
+    "wall_material": "brick",
+    "flood_depth_outside_cm": 80,
+    "floor_height_cm": 30,
+    "lowest_electrical_point_cm": 100,
+    "flood_frequency_per_year": 1,
+    "drainage_condition": "clear",
+    "building_condition": "good",
+    "occupants": 4,
+    "has_vulnerable_occupants": false,
+    "flood_mark_source": "recall"
+   }
+  },
+  {
+   "id": "N03",
+   "kind": "clear",
+   "note": "Timber house on stilts over the water. Floor is 160 cm above ground level. Highest water was 110 cm. Lowest socket is 210 cm. Floods 6 times per year. The channel is clear. Good condition. 7 people.",
+   "truth": {
+    "housing_type": "stilt",
+    "wall_material": "timber",
+    "flood_depth_outside_cm": 110,
+    "floor_height_cm": 160,
+    "lowest_electrical_point_cm": 210,
+    "flood_frequency_per_year": 6,
+    "drainage_condition": "clear",
+    "building_condition": "good",
+    "occupants": 7
+   }
+  },
+  {
+   "id": "N04",
+   "kind": "clear",
+   "note": "Wooden plank house built on the ground. Floor is 10 cm high. The flood was 35 cm deep outside. The meter is at 120 cm. It floods 4 times a year. Drains are partly blocked. The building is in poor condition. 3 people live here.",
+   "truth": {
+    "housing_type": "timber",
+    "wall_material": "timber",
+    "flood_depth_outside_cm": 35,
+    "floor_height_cm": 10,
+    "lowest_electrical_point_cm": 120,
+    "flood_frequency_per_year": 4,
+    "drainage_condition": "partial",
+    "building_condition": "poor",
+    "occupants": 3
+   }
+  },
+  {
+   "id": "N05",
+   "kind": "clear",
+   "note": "Concrete house, good condition. Water mark visible at 65 cm outside. Indoor floor is 40 cm above the ground. Lowest switch is 90 cm up. Two floods per year. Drainage is clear. 6 occupants with one elderly woman.",
+   "truth": {
+    "housing_type": "masonry",
+    "wall_material": "concrete",
+    "flood_depth_outside_cm": 65,
+    "floor_height_cm": 40,
+    "lowest_electrical_point_cm": 90,
+    "flood_frequency_per_year": 2,
+    "drainage_condition": "clear",
+    "building_condition": "good",
+    "occupants": 6,
+    "has_vulnerable_occupants": true,
+    "flood_mark_source": "visible_mark"
+   }
+  },
+  {
+   "id": "N06",
+   "kind": "clear",
+   "note": "House is part block and part wood. Flood depth outside 70 cm. Floor height 20 cm. Lowest socket 30 cm. Floods 5 times a year. Drains blocked. Fair condition. 8 people.",
+   "truth": {
+    "housing_type": "mixed",
+    "flood_depth_outside_cm": 70,
+    "floor_height_cm": 20,
+    "lowest_electrical_point_cm": 30,
+    "flood_frequency_per_year": 5,
+    "drainage_condition": "blocked",
+    "building_condition": "fair",
+    "occupants": 8
+   }
+  },
+  {
+   "id": "N07",
+   "kind": "clear",
+   "note": "Block house in fair condition. No flooding has ever been recorded: 0 cm, 0 times a year. Floor is 15 cm above ground. Sockets start at 40 cm. Drains are clear. 2 people.",
+   "truth": {
+    "housing_type": "masonry",
+    "wall_material": "sandcrete_block",
+    "flood_depth_outside_cm": 0,
+    "floor_height_cm": 15,
+    "lowest_electrical_point_cm": 40,
+    "flood_frequency_per_year": 0,
+    "drainage_condition": "clear",
+    "building_condition": "fair",
+    "occupants": 2
+   }
+  },
+  {
+   "id": "N08",
+   "kind": "clear",
+   "note": "House on stilts with zinc sheet walls. The floor is 140 cm up. Highest flood 95 cm, shown by a stain on the posts. Lowest socket 190 cm. Floods 3 times a year. Drains partly blocked. Fair condition. 5 people, one uses a wheelchair.",
+   "truth": {
+    "housing_type": "stilt",
+    "wall_material": "zinc_sheet",
+    "flood_depth_outside_cm": 95,
+    "floor_height_cm": 140,
+    "lowest_electrical_point_cm": 190,
+    "flood_frequency_per_year": 3,
+    "drainage_condition": "partial",
+    "building_condition": "fair",
+    "occupants": 5,
+    "has_vulnerable_occupants": true,
+    "flood_mark_source": "visible_mark"
+   }
+  },
+  {
+   "id": "N09",
+   "kind": "units",
+   "note": "Block house. Flood reached 2 feet outside. The floor is 1 foot above the ground. Lowest socket is 3 feet up. Floods twice a year.",
+   "truth": {
+    "housing_type": "masonry",
+    "wall_material": "sandcrete_block",
+    "flood_depth_outside_cm": 61,
+    "floor_height_cm": 30,
+    "lowest_electrical_point_cm": 91,
+    "flood_frequency_per_year": 2
+   }
+  },
+  {
+   "id": "N10",
+   "kind": "units",
+   "note": "Brick house. Water was 1.2 metres deep outside. Floor is 0.3 metres above ground. Meter board at 1.5 metres. Drains blocked.",
+   "truth": {
+    "housing_type": "masonry",
+    "wall_material": "brick",
+    "flood_depth_outside_cm": 120,
+    "floor_height_cm": 30,
+    "lowest_electrical_point_cm": 150,
+    "drainage_condition": "blocked"
+   }
+  },
+  {
+   "id": "N11",
+   "kind": "units",
+   "note": "Plank house on the ground. Water rose to half a metre outside. Floor is 6 inches high. 4 people live there.",
+   "truth": {
+    "housing_type": "timber",
+    "wall_material": "timber",
+    "flood_depth_outside_cm": 50,
+    "floor_height_cm": 15,
+    "occupants": 4
+   }
+  },
+  {
+   "id": "N12",
+   "kind": "units",
+   "note": "Stilt house, wooden walls. Floor 5 feet above ground, flood 3 feet, lowest socket 7 feet. Floods four times a year.",
+   "truth": {
+    "housing_type": "stilt",
+    "wall_material": "timber",
+    "flood_depth_outside_cm": 91,
+    "floor_height_cm": 152,
+    "lowest_electrical_point_cm": 213,
+    "flood_frequency_per_year": 4
+   }
+  },
+  {
+   "id": "N13",
+   "kind": "messy",
+   "note": "blk house,, flood 40cm outside (mark on wall). floor=20. cm i mean 20cm. socket 35cm!! drains BLOCKED. 3x/yr. 5 ppl",
+   "truth": {
+    "housing_type": "masonry",
+    "wall_material": "sandcrete_block",
+    "flood_depth_outside_cm": 40,
+    "floor_height_cm": 20,
+    "lowest_electrical_point_cm": 35,
+    "flood_frequency_per_year": 3,
+    "drainage_condition": "blocked",
+    "occupants": 5,
+    "flood_mark_source": "visible_mark"
+   }
+  },
+  {
+   "id": "N14",
+   "kind": "messy",
+   "note": "Visited late afternoon. Owner was busy cooking. block walls, small cracks only so fair. water 55 cm outside last big one. Sockets low, 30 cm. Nice view of the lagoon. floor 15 cm.",
+   "truth": {
+    "housing_type": "masonry",
+    "wall_material": "sandcrete_block",
+    "flood_depth_outside_cm": 55,
+    "floor_height_cm": 15,
+    "lowest_electrical_point_cm": 30,
+    "building_condition": "fair"
+   }
+  },
+  {
+   "id": "N15",
+   "kind": "messy",
+   "note": "Drain: partly blocked w/ nylon. Flood - 60cm. Floor - 30cm. Elec - 80cm. Type - brick. Cond - good. Freq - 2/yr. People - 6.",
+   "truth": {
+    "housing_type": "masonry",
+    "wall_material": "brick",
+    "flood_depth_outside_cm": 60,
+    "floor_height_cm": 30,
+    "lowest_electrical_point_cm": 80,
+    "flood_frequency_per_year": 2,
+    "drainage_condition": "partial",
+    "building_condition": "good",
+    "occupants": 6
+   }
+  },
+  {
+   "id": "N16",
+   "kind": "messy",
+   "note": "The fridge was damaged and the radio too. Wood house on poles above water. They said water got to 85 cm but the floor is 130 cm so nothing got inside. Six people. Gutters flow well.",
+   "truth": {
+    "housing_type": "stilt",
+    "wall_material": "timber",
+    "flood_depth_outside_cm": 85,
+    "floor_height_cm": 130,
+    "drainage_condition": "clear",
+    "occupants": 6
+   }
+  },
+  {
+   "id": "N17",
+   "kind": "messy",
+   "note": "conc. house good cond. 4 occupants 2 of them under 5. flood depth 25cm, floor 35cm, lowest socket 70cm, clear drains, floods 1 time a year",
+   "truth": {
+    "housing_type": "masonry",
+    "wall_material": "concrete",
+    "flood_depth_outside_cm": 25,
+    "floor_height_cm": 35,
+    "lowest_electrical_point_cm": 70,
+    "flood_frequency_per_year": 1,
+    "drainage_condition": "clear",
+    "building_condition": "good",
+    "occupants": 4,
+    "has_vulnerable_occupants": true
+   }
+  },
+  {
+   "id": "N18",
+   "kind": "messy",
+   "note": "Zinc walls on a wood frame, sitting on the ground, leaning and rotten at the base. flood 45 cm. floor 5 cm. 9 people inc. grandmother.",
+   "truth": {
+    "wall_material": "zinc_sheet",
+    "flood_depth_outside_cm": 45,
+    "floor_height_cm": 5,
+    "building_condition": "poor",
+    "occupants": 9,
+    "has_vulnerable_occupants": true
+   }
+  },
+  {
+   "id": "N19",
+   "kind": "incomplete",
+   "note": "Block house. They said it floods a lot. Nobody could say how deep.",
+   "truth": {
+    "housing_type": "masonry",
+    "wall_material": "sandcrete_block"
+   }
+  },
+  {
+   "id": "N20",
+   "kind": "incomplete",
+   "note": "Flood came up to the knee. Floor is 20 cm. Five people.",
+   "truth": {
+    "floor_height_cm": 20,
+    "occupants": 5
+   }
+  },
+  {
+   "id": "N21",
+   "kind": "incomplete",
+   "note": "Stilt house. Could not see the sockets. Water was 75 cm.",
+   "truth": {
+    "housing_type": "stilt",
+    "flood_depth_outside_cm": 75
+   }
+  },
+  {
+   "id": "N22",
+   "kind": "incomplete",
+   "note": "Drains blocked. Nothing else checked today.",
+   "truth": {
+    "drainage_condition": "blocked"
+   }
+  },
+  {
+   "id": "N23",
+   "kind": "incomplete",
+   "note": "The house was locked and no one was home.",
+   "truth": {}
+  },
+  {
+   "id": "N24",
+   "kind": "incomplete",
+   "note": "Water was 30 cm deep inside the living room. Did not measure outside. Brick walls.",
+   "truth": {
+    "housing_type": "masonry",
+    "wall_material": "brick"
+   }
+  },
+  {
+   "id": "N25",
+   "kind": "conflicting",
+   "note": "Block house. Husband said the flood was 40 cm, wife said 90 cm. There is no mark. Floor is 20 cm.",
+   "truth": {
+    "housing_type": "masonry",
+    "wall_material": "sandcrete_block",
+    "floor_height_cm": 20,
+    "flood_mark_source": "recall"
+   }
+  },
+  {
+   "id": "N26",
+   "kind": "conflicting",
+   "note": "First they said it floods 2 times a year, later they said 6 times a year. Drains are clear. Brick house.",
+   "truth": {
+    "housing_type": "masonry",
+    "wall_material": "brick",
+    "drainage_condition": "clear"
+   }
+  },
+  {
+   "id": "N27",
+   "kind": "conflicting",
+   "note": "Form says good condition but I saw big cracks and the wall is leaning. Block house. Flood 60 cm.",
+   "truth": {
+    "housing_type": "masonry",
+    "wall_material": "sandcrete_block",
+    "flood_depth_outside_cm": 60
+   }
+  },
+  {
+   "id": "N28",
+   "kind": "conflicting",
+   "note": "Floor is 25 cm. No, the second measurement gave 45 cm. Not sure which is right. Flood was 70 cm outside. 4 people.",
+   "truth": {
+    "flood_depth_outside_cm": 70,
+    "occupants": 4
+   }
+  },
+  {
+   "id": "N29",
+   "kind": "pidgin",
+   "note": "Na block house. Water reach 50cm for outside, the mark still dey for wall. Floor na 20cm. Socket dey 40cm. E dey flood three times for one year. Gutter don block. We be six.",
+   "truth": {
+    "housing_type": "masonry",
+    "wall_material": "sandcrete_block",
+    "flood_depth_outside_cm": 50,
+    "floor_height_cm": 20,
+    "lowest_electrical_point_cm": 40,
+    "flood_frequency_per_year": 3,
+    "drainage_condition": "blocked",
+    "occupants": 6,
+    "flood_mark_source": "visible_mark"
+   }
+  },
+  {
+   "id": "N30",
+   "kind": "pidgin",
+   "note": "Plank house wey stand on stick for water. Floor high reach 150cm. Water never pass 100cm. Na five of us dey live here, one na small pikin of 2 years.",
+   "truth": {
+    "housing_type": "stilt",
+    "wall_material": "timber",
+    "flood_depth_outside_cm": 100,
+    "floor_height_cm": 150,
+    "occupants": 5,
+    "has_vulnerable_occupants": true
+   }
+  },
+  {
+   "id": "N31",
+   "kind": "pidgin",
+   "note": "The gutter dey flow well well. Block house, e still strong, good condition. Flood na one time for one year, 30cm for outside. We be three, all of us na adult and nobody old.",
+   "truth": {
+    "housing_type": "masonry",
+    "wall_material": "sandcrete_block",
+    "flood_depth_outside_cm": 30,
+    "flood_frequency_per_year": 1,
+    "drainage_condition": "clear",
+    "building_condition": "good",
+    "occupants": 3,
+    "has_vulnerable_occupants": false
+   }
+  },
+  {
+   "id": "N32",
+   "kind": "pidgin",
+   "note": "House don dey lean, wood don rotten. Na plank house for ground. Water dey reach 60cm. Meter dey 110cm. I no remember how many times e dey flood.",
+   "truth": {
+    "housing_type": "timber",
+    "wall_material": "timber",
+    "flood_depth_outside_cm": 60,
+    "lowest_electrical_point_cm": 110,
+    "building_condition": "poor"
+   }
+  },
+  {
+   "id": "N33",
+   "kind": "pidgin",
+   "note": "Water reach my waist that day o! Na brick house. Gutter block small, water still dey pass. Seven people dey inside.",
+   "truth": {
+    "housing_type": "masonry",
+    "wall_material": "brick",
+    "drainage_condition": "partial",
+    "occupants": 7
+   }
+  },
+  {
+   "id": "N34",
+   "kind": "pidgin",
+   "note": "Na from my head I dey talk am, I no see mark: water na like 80cm for outside. Floor na 35cm. Papa wey don old dey live with us, we be four.",
+   "truth": {
+    "flood_depth_outside_cm": 80,
+    "floor_height_cm": 35,
+    "occupants": 4,
+    "has_vulnerable_occupants": true,
+    "flood_mark_source": "recall"
+   }
+  },
+  {
+   "id": "N35",
+   "kind": "pidgin",
+   "note": "Zinc house on top stick. E dey flood five times every year. Floor na 120cm from ground. Socket dey 170cm. Gutter no block.",
+   "truth": {
+    "housing_type": "stilt",
+    "wall_material": "zinc_sheet",
+    "floor_height_cm": 120,
+    "lowest_electrical_point_cm": 170,
+    "flood_frequency_per_year": 5,
+    "drainage_condition": "clear"
+   }
+  },
+  {
+   "id": "N36",
+   "kind": "pidgin",
+   "note": "Abeg we no get light for house so no socket. Block house, water enter reach 20cm inside parlour. Outside I no know. We be two.",
+   "truth": {
+    "housing_type": "masonry",
+    "wall_material": "sandcrete_block",
+    "occupants": 2
+   }
+  },
+  {
+   "id": "N37",
+   "kind": "pidgin",
+   "note": "E never flood for here before, zero. Brick house, floor 10cm, socket 50cm, gutter clear, house dey good condition.",
+   "truth": {
+    "housing_type": "masonry",
+    "wall_material": "brick",
+    "floor_height_cm": 10,
+    "lowest_electrical_point_cm": 50,
+    "flood_frequency_per_year": 0,
+    "drainage_condition": "clear",
+    "building_condition": "good"
+   }
+  },
+  {
+   "id": "N38",
+   "kind": "pidgin",
+   "note": "Landlord say water na 40cm, tenant say na 1 metre. Block house. Gutter don block finish. E dey flood two times for year.",
+   "truth": {
+    "housing_type": "masonry",
+    "wall_material": "sandcrete_block",
+    "flood_frequency_per_year": 2,
+    "drainage_condition": "blocked"
+   }
+  },
+  {
+   "id": "N39",
+   "kind": "yoruba",
+   "note": "Ile block ni. Omi de 45cm ni ita. Floor je 20cm. Gutter ti di. Eniyan marun lo n gbe ibe.",
+   "truth": {
+    "housing_type": "masonry",
+    "wall_material": "sandcrete_block",
+    "flood_depth_outside_cm": 45,
+    "floor_height_cm": 20,
+    "drainage_condition": "blocked",
+    "occupants": 5
+   }
+  },
+  {
+   "id": "N40",
+   "kind": "yoruba",
+   "note": "Ile onigi lori omi (stilt house). Floor 140cm. Omi 90cm. O maa n kun ni igba meta lodun (3 times a year).",
+   "truth": {
+    "housing_type": "stilt",
+    "wall_material": "timber",
+    "flood_depth_outside_cm": 90,
+    "floor_height_cm": 140,
+    "flood_frequency_per_year": 3
+   }
+  }
+ ]
+}
