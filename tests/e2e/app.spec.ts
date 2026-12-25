@@ -193,7 +193,7 @@ test("note suggestions need approval, and unsupported ones are dropped", async (
     flood_depth_outside_cm: { quote: "45cm outside", value: 45, unit: "cm" },
     building_condition: { quote: "looks strong", value: "good" },
   }));
-  await page.getByRole("link", { name: "Check a house" }).first().click();
+  await page.getByRole("link", { name: "Describe your house" }).first().click();
   await expect(page.getByLabel(/Have a field note/)).toHaveCount(0);
   await page.getByRole("checkbox").check();
   await page.getByLabel(/Have a field note/).fill("Block house. Water reach 45cm outside.");

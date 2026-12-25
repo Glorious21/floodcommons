@@ -136,7 +136,7 @@ export function Records({ records, onVisibility, onDelete }: Props) {
         </div>
         {records.length > 0 && (
           <a className="button primary big" href="#/assess">
-            Check another house
+            Describe another house
           </a>
         )}
         <Waves />
@@ -148,9 +148,9 @@ export function Records({ records, onVisibility, onDelete }: Props) {
             <HouseThumb assessment={{ floor_height_cm: 110, flood_depth_outside_cm: 60, housing_type: "stilt" }} />
             <div>
               <h2>No records are saved on this device.</h2>
-              <p>Check a house and it will appear here, with its water line and its options.</p>
+              <p>Describe your house and it will appear here, with its water line and its options.</p>
               <a className="button primary big" href="#/assess">
-                Check a house
+                Describe your house
               </a>
             </div>
           </div>

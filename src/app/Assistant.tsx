@@ -155,7 +155,7 @@ export function Assistant({ record }: { record?: HouseRecord }) {
             <li>
               <h3>Read a field note</h3>
               <p>It suggests form answers and shows the words each one came from. You approve them one by one.</p>
-              <a href="#/assess">Check a house</a>
+              <a href="#/assess">Describe your house</a>
             </li>
             <li>
               <h3>Explain a rule</h3>

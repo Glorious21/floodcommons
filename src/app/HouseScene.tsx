@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import type { Assessment } from "../engine/evaluate";
 import { HouseDiagram } from "./HouseDiagram";
 import type { Anchors, createScene, SceneValues } from "./scene";
@@ -10,8 +10,19 @@ const read = (assessment: Assessment, field: string, fallback: number) => {
   return typeof value === "number" && Number.isFinite(value) ? Math.min(Math.max(value, 0), 400) : fallback;
 };
 
-/** The 3D house. Shows the flat drawing instead if this device cannot draw 3D. */
-export function HouseScene({ assessment, labels = false }: { assessment: Assessment; labels?: boolean }) {
+/**
+ * The 3D house. Shows the flat drawing instead if this device cannot draw 3D.
+ * Give a `spot` to fill the whole area with open lagoon and put the house over that element.
+ */
+export function HouseScene({
+  assessment,
+  labels = false,
+  spot,
+}: {
+  assessment: Assessment;
+  labels?: boolean;
+  spot?: RefObject<HTMLElement | null>;
+}) {
   const holder = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const tags = useRef<Partial<Record<keyof Anchors, HTMLSpanElement | null>>>({});
@@ -46,12 +57,20 @@ export function HouseScene({ assessment, labels = false }: { assessment: Assessm
             const x = Math.max(0, Math.min(anchors[key][0], box.clientWidth - label.offsetWidth - 16));
             tag.style.transform = `translate(${x}px, ${anchors[key][1]}px)`;
           }
-        });
+        }, Boolean(spot));
         scene.current = view;
         const resize = new ResizeObserver(() => {
-          if (box.clientWidth && box.clientHeight) view.resize(box.clientWidth, box.clientHeight);
+          if (!box.clientWidth || !box.clientHeight) return;
+          const place = spot?.current?.getBoundingClientRect();
+          const from = box.getBoundingClientRect();
+          view.resize(
+            box.clientWidth,
+            box.clientHeight,
+            place && { x: place.x - from.x, y: place.y - from.y, width: place.width, height: place.height },
+          );
         });
         resize.observe(box);
+        if (spot?.current) resize.observe(spot.current);
         // Only draw while it can be seen, to save battery.
         let onScreen = false;
         const update = () => (onScreen && !document.hidden ? view.start() : view.stop());

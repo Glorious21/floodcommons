@@ -2,7 +2,7 @@
 // One scene unit is 100 cm, and y = 0 is outside ground level.
 import {
   BoxGeometry, BufferAttribute, CanvasTexture, Color, CylinderGeometry, DirectionalLight, DoubleSide, ExtrudeGeometry,
-  Group, HemisphereLight, MathUtils, Mesh, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera,
+  Fog, Group, HemisphereLight, MathUtils, Mesh, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera,
   PlaneGeometry, Scene, Shape, SphereGeometry, SRGBColorSpace, Vector3, WebGLRenderer,
   type BufferGeometry, type Object3D,
 } from "three";
@@ -14,11 +14,20 @@ export interface SceneValues {
   stilt: boolean;
   wall: string;
 }
+/** Where the house should sit inside a wide view, in pixels from the canvas corner. */
+export interface Spot {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
 export type Anchors = Record<"flood" | "floor" | "socket", [number, number]>;
 
 const WALL = 2.2;
 const BED = -0.5;
 const LOW_WATER = -0.2;
+const HAZE = 0x3f9191;
+const TILT = 0.115; // how far the wide view looks down
 
 // Wall patterns, each drawn once when it is first chosen.
 function drawWall(kind: string) {
@@ -67,12 +76,13 @@ export function createScene(
   initial: SceneValues,
   still: boolean,
   onFrame: (anchors: Anchors) => void,
+  wide = false,
 ) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   const scene = new Scene();
-  const camera = new PerspectiveCamera(26, 1, 0.1, 80);
+  const camera = new PerspectiveCamera(26, 1, 0.1, 400);
   const world = new Group();
   scene.add(world);
 
@@ -97,10 +107,44 @@ export function createScene(
   }
   const box = (w: number, h: number, d: number) => new BoxGeometry(w, h, d);
 
-  // Land, and the lagoon channel in front of it
-  add(box(5.6, 0.7, 3.6), paint(0xa9502c), world, 0, -0.35, -0.9);
-  add(box(5.6, 0.2, 1.8), paint(0x6d3a25), world, 0, -0.6, 1.8);
-  add(box(5.3, 0.02, 3.3), paint(0xc96f3f), world, 0, 0.005, -0.95);
+  const haze = new Fog(HAZE);
+  if (wide) {
+    // Open lagoon: a sloping plot of land, the lagoon bed, and neighbours on stilts fading into haze
+    scene.fog = haze;
+    add(new CylinderGeometry(3.4, 4.3, 0.7, 40), paint(0xb5603a), world, 0, -0.35, -1).scale.z = 0.68;
+    const bed = add(new PlaneGeometry(400, 400), paint(0x0a4a50), scene, 0, -0.7, 0);
+    bed.rotation.x = -Math.PI / 2;
+    const roofShape = new Shape();
+    roofShape.moveTo(-1.25, 0);
+    roofShape.lineTo(1.25, 0);
+    roofShape.lineTo(0, 0.8);
+    const farRoof = new ExtrudeGeometry(roofShape, { depth: 3, bevelEnabled: false });
+    const farBody = box(2.5, 1.5, 1.9);
+    const farPost = box(0.12, 2, 0.12);
+    const farWalls = [paint(0x8a6a4c), paint(0x5f8f8c), paint(0xa39a86)];
+    const farZinc = paint(0x9fb0ae);
+    const neighbours = [
+      // x, z, turn, size
+      [-6.2, -34, 0.35, 1], [-9.8, -42, -0.3, 1.15], [-22, -46, 0.2, 1], [-27, -44, -0.2, 1.2],
+      [-1.6, -46, -0.15, 1.1], [7.4, -30, -0.45, 0.95], [11.5, -38, 0.25, 1.2], [17, -44, -0.1, 1],
+    ] as const;
+    neighbours.forEach(([x, z, angle, size], i) => {
+      const home = new Group();
+      home.position.set(x, 0, z);
+      home.rotation.y = angle;
+      home.scale.set(size, size * (i % 2 ? 0.9 : 1.05), size);
+      scene.add(home);
+      add(farBody, farWalls[i % 3]!, home, 0, 1.95, 0);
+      for (const wx of [-0.7, 0.75]) add(box(0.5, 0.6, 0.04), ink, home, wx, 2, 0.95);
+      add(farRoof, farZinc, home, -1.5, 2.7, 0).rotation.y = Math.PI / 2;
+      for (const px of [-1.1, 0, 1.1]) for (const pz of [-0.8, 0.8]) add(farPost, timber, home, px, 0.3, pz);
+    });
+  } else {
+    // Land, and the lagoon channel in front of it
+    add(box(5.6, 0.7, 3.6), paint(0xa9502c), world, 0, -0.35, -0.9);
+    add(box(5.6, 0.2, 1.8), paint(0x6d3a25), world, 0, -0.6, 1.8);
+    add(box(5.3, 0.02, 3.3), paint(0xc96f3f), world, 0, 0.005, -0.95);
+  }
 
   // House
   const house = new Group();
@@ -208,14 +252,24 @@ export function createScene(
   for (const x of [-0.4, 0.25]) add(box(0.1, 0.03, 0.4), yellow, canoe, x, 0.14, 0);
 
   // Water
-  const waterShape = new BoxGeometry(5.58, 1, 5.38, 28, 1, 28);
+  const waterShape = wide ? new PlaneGeometry(2, 2, 72, 72).rotateX(-Math.PI / 2) : new BoxGeometry(5.58, 1, 5.38, 28, 1, 28);
   const waterPoints = waterShape.getAttribute("position");
-  const isTop = Array.from({ length: waterPoints.count }, (_, i) => waterPoints.getY(i) > 0);
+  const isTop = Array.from({ length: waterPoints.count }, (_, i) => wide || waterPoints.getY(i) > 0);
+  // The open lagoon has fine ripples near the house and wide, flat water far away.
+  const spread = (v: number) => v * 9 + v ** 7 * 190;
+  const calm = Array.from({ length: waterPoints.count }, (_, i) => {
+    if (!wide) return 1;
+    const x = spread(waterPoints.getX(i));
+    const z = spread(waterPoints.getZ(i));
+    waterPoints.setXYZ(i, x, 0, z);
+    return MathUtils.clamp(1.6 - Math.hypot(x, z) / 10, 0, 1);
+  });
   const water = new Mesh(
     waterShape,
     new MeshStandardMaterial({ color: 0x14a0be, transparent: true, opacity: 0.87, roughness: 0.18, metalness: 0.1, depthWrite: false }),
   );
   water.receiveShadow = true;
+  water.frustumCulled = false;
   world.add(water);
   const wave = (x: number, z: number, t: number) =>
     0.016 * Math.sin(x * 2.1 + t * 1.3) + 0.013 * Math.sin(z * 2.7 - t * 1.1) + 0.008 * Math.sin((x + z) * 4.3 + t * 2);
@@ -235,6 +289,7 @@ export function createScene(
   let turnTarget = -0.5;
   let width = 1;
   let height = 1;
+  let spot: Spot | null = null;
   let last = 0;
   let running = false;
 
@@ -277,10 +332,11 @@ export function createScene(
     body.position.y = raised;
     meter.position.y = Math.min(now.socket, now.floor + WALL - 0.15);
 
-    const level = Math.max(LOW_WATER, now.flood);
+    // With no flood the lagoon sits below the land. It meets the true level by 6 cm.
+    const level = MathUtils.lerp(LOW_WATER, now.flood, Math.min(now.flood / 0.06, 1));
     const clock = still ? 0 : t;
     for (let i = 0; i < waterPoints.count; i++) {
-      waterPoints.setY(i, isTop[i] ? level + wave(waterPoints.getX(i), waterPoints.getZ(i), clock) : BED);
+      waterPoints.setY(i, isTop[i] ? level + calm[i]! * wave(waterPoints.getX(i), waterPoints.getZ(i), clock) : BED);
     }
     waterPoints.needsUpdate = true;
     waterShape.computeVertexNormals();
@@ -289,10 +345,21 @@ export function createScene(
 
     const top = Math.max(now.floor + WALL + 0.75, now.flood + 0.3);
     const half = Math.tan(MathUtils.degToRad(camera.fov / 2));
-    const distance = Math.max((top + 2.5) / 2 / half, 3.75 / (half * camera.aspect)) + 2.4;
-    const middle = (top - 1.3) / 2;
-    camera.position.set(0, middle + distance * 0.3, distance * 0.954);
-    camera.lookAt(0, middle, 0);
+    if (wide && spot) {
+      // Size the house to its spot, then shift the picture so the house lands there.
+      const perPixel = Math.max(4.7 / spot.height, 6.7 / spot.width);
+      const distance = (perPixel * height) / 2 / half;
+      const middle = 1.35;
+      camera.position.set(0, middle + distance * TILT, distance);
+      camera.lookAt(0, middle, 0);
+      haze.near = distance + 4;
+      haze.far = distance + 62;
+    } else {
+      const distance = Math.max((top + 2.5) / 2 / half, 3.75 / (half * camera.aspect)) + 2.4;
+      const middle = (top - 1.3) / 2;
+      camera.position.set(0, middle + distance * 0.3, distance * 0.954);
+      camera.lookAt(0, middle, 0);
+    }
     scene.updateMatrixWorld();
     renderer.render(scene, camera);
     onFrame({
@@ -324,12 +391,21 @@ export function createScene(
       turnTarget = MathUtils.clamp(turnTarget + by, -1.3, 0.6);
       if (still) start();
     },
-    resize(w: number, h: number) {
+    resize(w: number, h: number, place?: Spot) {
       width = w;
       height = h;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, wide ? 1.5 : 1.75));
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
+      if (place) {
+        spot = place;
+        const x = place.x + place.width / 2;
+        const y = place.y + place.height / 2;
+        camera.setViewOffset(w, h, w / 2 - x, h / 2 - y, w, h);
+        // The sky is a plain gradient that meets the haze at the horizon.
+        const horizon = y - (TILT * h) / 2 / Math.tan(MathUtils.degToRad(camera.fov / 2));
+        canvas.style.background = `linear-gradient(#075057, #${HAZE.toString(16)} ${Math.max(horizon, 0)}px)`;
+      }
       camera.updateProjectionMatrix();
       if (still) start();
     },

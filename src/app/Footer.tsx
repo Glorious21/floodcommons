@@ -13,7 +13,7 @@ export function Footer() {
         </div>
         <nav aria-label="Use the app">
           <h2>Use it</h2>
-          <a href="#/assess">Check a house</a>
+          <a href="#/assess">Describe your house</a>
           <a href="#/records">Saved records</a>
           <a href="#/assistant">Ask the assistant</a>
         </nav>

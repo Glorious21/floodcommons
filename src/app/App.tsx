@@ -187,7 +187,7 @@ export function App() {
             Saved records{known.length > 0 && ` (${known.length})`}
           </a>
           <a className="button primary" href="#/assess" aria-current={page === "assess" ? "page" : undefined}>
-            Check a house
+            Describe your house
           </a>
         </nav>
       </header>
