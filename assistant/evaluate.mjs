@@ -2,7 +2,7 @@
 import { createServer } from "vite";
 
 const [set = "practice", model] = process.argv.slice(2);
-const server = await createServer({ configFile: false, appType: "custom", server: { middlewareMode: true, ws: false, watch: null }, logLevel: "error" });
+const server = await createServer({ configFile: false, appType: "custom", optimizeDeps: { noDiscovery: true }, server: { middlewareMode: true, ws: false, watch: null }, logLevel: "error" });
 try {
   const { run } = await server.ssrLoadModule("/assistant/run-evaluation.ts");
   await run(set, model);

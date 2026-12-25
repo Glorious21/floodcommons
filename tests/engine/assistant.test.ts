@@ -37,6 +37,13 @@ describe("note suggestions", () => {
     expect(suggestions).toEqual([]);
     expect(rejected).toHaveLength(6);
   });
+  it("drops a value whose quoted words are about something else", () => {
+    const { suggestions } = read({
+      drainage_condition: { quote: "Block house", value: "blocked" },
+      flood_depth_outside_cm: { quote: "Socket dey 40cm", value: 40, unit: "cm" },
+    });
+    expect(suggestions).toEqual([]);
+  });
   it("treats unknown as no suggestion and survives unreadable replies", () => {
     expect(read({ building_condition: { quote: "", value: "unknown" } })).toMatchObject({ suggestions: [], rejected: [] });
     expect(checkReading(NOTE, "{not json", library).suggestions).toEqual([]);

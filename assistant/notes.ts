@@ -81,10 +81,27 @@ const EXAMPLE_REPLY = {
   flood_mark_source: { quote: "mark still dey wall", value: "visible_mark" },
 };
 
+const SECOND_NOTE = "Brick wall. Gutter don block. Nobody sabi how deep the water be. Switch dey 90cm.";
+const SECOND_REPLY = {
+  housing_type: { quote: "Brick wall", value: "masonry" },
+  wall_material: { quote: "Brick wall", value: "brick" },
+  flood_depth_outside_cm: none,
+  floor_height_cm: none,
+  lowest_electrical_point_cm: { quote: "Switch dey 90cm", value: 90, unit: "cm" },
+  flood_frequency_per_year: { quote: "", value: null },
+  drainage_condition: { quote: "Gutter don block", value: "blocked" },
+  building_condition: { quote: "", value: "unknown" },
+  occupants: { quote: "", value: null },
+  has_vulnerable_occupants: { quote: "", value: "unknown" },
+  flood_mark_source: { quote: "", value: "unknown" },
+};
+
 export const noteMessages = (note: string): Message[] => [
   { role: "system", content: SYSTEM },
   { role: "user", content: `Note:\n${EXAMPLE_NOTE}` },
   { role: "assistant", content: JSON.stringify(EXAMPLE_REPLY) },
+  { role: "user", content: `Note:\n${SECOND_NOTE}` },
+  { role: "assistant", content: JSON.stringify(SECOND_REPLY) },
   { role: "user", content: `Note:\n${note}` },
 ];
 
@@ -101,6 +118,14 @@ function numbersIn(text: string): number[] {
   // "one and a half" and "2 and half"
   if (/and (?:a )?half/.test(plain(text))) found.push(...found.map((n) => n + 0.5));
   return found;
+}
+
+const ELECTRICAL = /\b(sockets?|switch(?:es)?|meter|elec\w*)\b/;
+/** True when the quoted words are plainly about something else. */
+function offTopic(field: string, words: string): boolean {
+  if (field === "drainage_condition") return !/\b(drain\w*|gutters?|channels?|canals?)\b/.test(words);
+  if (field === "flood_depth_outside_cm") return ELECTRICAL.test(words) && !/\b(water|flood\w*)\b/.test(words);
+  return false;
 }
 
 /** Keeps only proposals that the note itself supports. */
@@ -122,6 +147,10 @@ export function checkReading(note: string, raw: string, library: RuleLibrary): N
     const words = typeof quote === "string" ? plain(quote) : "";
     if (!words || !text.includes(words)) {
       reject("The words it quoted are not in the note.");
+      continue;
+    }
+    if (offTopic(field, words)) {
+      reject("The words it quoted are about something else.");
       continue;
     }
     let final = value as Suggestion["value"];

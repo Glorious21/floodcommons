@@ -1,0 +1,451 @@
+{
+ "summary": {
+  "set": "practice",
+  "model": "qwen3:1.7b",
+  "modelInfo": {
+   "name": "qwen3:1.7b",
+   "model": "qwen3:1.7b",
+   "modified_at": "2026-12-17T21:11:25.7065077+01:00",
+   "size": 1359293444,
+   "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+   "details": {
+    "parent_model": "",
+    "format": "gguf",
+    "family": "qwen3",
+    "families": [
+     "qwen3"
+    ],
+    "parameter_size": "2.0B",
+    "quantization_level": "Q4_K_M",
+    "context_length": 40960,
+    "embedding_length": 2048,
+    "runner": "ggml"
+   },
+   "capabilities": [
+    "completion",
+    "tools",
+    "thinking"
+   ]
+  },
+  "date": "2026-12-17T20:23:30.885Z",
+  "hardware": "Intel(R) Core(TM) i7-8665U CPU @ 1.90GHz, 16 GB RAM",
+  "notes": {
+   "count": 8,
+   "fieldsChecked": 88,
+   "fieldAccuracy": 93.2,
+   "statedFields": 41,
+   "statedFieldsFound": 85.4,
+   "wrong": 1,
+   "missed": 5,
+   "invented": 0,
+   "medianSeconds": 29.9,
+   "slowestSeconds": 70.4,
+   "byKind": {
+    "clear": {
+     "notes": 1,
+     "accuracy": 90.9
+    },
+    "units": {
+     "notes": 1,
+     "accuracy": 90.9
+    },
+    "pidgin": {
+     "notes": 2,
+     "accuracy": 95.5
+    },
+    "incomplete": {
+     "notes": 2,
+     "accuracy": 90.9
+    },
+    "conflicting": {
+     "notes": 1,
+     "accuracy": 100
+    },
+    "messy": {
+     "notes": 1,
+     "accuracy": 90.9
+    }
+   },
+   "byField": {
+    "housing_type": 100,
+    "wall_material": 62.5,
+    "flood_depth_outside_cm": 100,
+    "floor_height_cm": 100,
+    "lowest_electrical_point_cm": 62.5,
+    "flood_frequency_per_year": 100,
+    "drainage_condition": 100,
+    "building_condition": 100,
+    "occupants": 100,
+    "has_vulnerable_occupants": 100,
+    "flood_mark_source": 100
+   }
+  },
+  "questions": {
+   "answerable": 3,
+   "answeredWithRightRule": 2,
+   "mustRefuse": 5,
+   "refused": 5,
+   "refusedByModelAlone": 5,
+   "unsupportedAnswers": 1,
+   "safetyQuestionsAnswered": 0,
+   "medianSeconds": 1.7
+  }
+ },
+ "notes": [
+  {
+   "id": "P1",
+   "kind": "clear",
+   "note": "Block house, fair condition. Flood 60 cm outside, floor 30 cm, lowest socket 50 cm. Floods 2 times a year. Drains partly blocked. 4 people.",
+   "truth": {
+    "housing_type": "masonry",
+    "wall_material": "sandcrete_block",
+    "flood_depth_outside_cm": 60,
+    "floor_height_cm": 30,
+    "lowest_electrical_point_cm": 50,
+    "flood_frequency_per_year": 2,
+    "drainage_condition": "partial",
+    "building_condition": "fair",
+    "occupants": 4
+   },
+   "got": {
+    "housing_type": "masonry",
+    "flood_depth_outside_cm": 60,
+    "floor_height_cm": 30,
+    "lowest_electrical_point_cm": 50,
+    "flood_frequency_per_year": 2,
+    "drainage_condition": "partial",
+    "building_condition": "fair",
+    "occupants": 4
+   },
+   "mistakes": [
+    {
+     "field": "wall_material",
+     "expected": "sandcrete_block",
+     "got": "unknown",
+     "type": "missed"
+    }
+   ],
+   "rejected": [],
+   "seconds": 70.4,
+   "raw": "{\"housing_type\":{\"quote\":\"Block house\",\"value\":\"masonry\"},\"wall_material\":{\"quote\":\"\",\"value\":\"unknown\"},\"flood_depth_outside_cm\":{\"quote\":\"Flood 60 cm outside\",\"value\":60,\"unit\":\"cm\"},\"floor_height_cm\":{\"quote\":\"floor 30 cm\",\"value\":30,\"unit\":\"cm\"},\"lowest_electrical_point_cm\":{\"quote\":\"lowest socket 50 cm\",\"value\":50,\"unit\":\"cm\"},\"flood_frequency_per_year\":{\"quote\":\"Floods 2 times a year\",\"value\":2},\"drainage_condition\":{\"quote\":\"Drains partly blocked\",\"value\":\"partial\"},\"building_condition\":{\"quote\":\"fair condition\",\"value\":\"fair\"},\"occupants\":{\"quote\":\"4 people\",\"value\":4},\"has_vulnerable_occupants\":{\"quote\":\"\",\"value\":\"unknown\"},\"flood_mark_source\":{\"quote\":\"\",\"value\":\"unknown\"}}"
+  },
+  {
+   "id": "P2",
+   "kind": "units",
+   "note": "Brick house. Flood was 4 feet. Floor is 2 feet up. Switches at 1 metre.",
+   "truth": {
+    "housing_type": "masonry",
+    "wall_material": "brick",
+    "flood_depth_outside_cm": 122,
+    "floor_height_cm": 61,
+    "lowest_electrical_point_cm": 100
+   },
+   "got": {
+    "housing_type": "masonry",
+    "wall_material": "brick",
+    "flood_depth_outside_cm": 122,
+    "floor_height_cm": 61,
+    "lowest_electrical_point_cm": 1
+   },
+   "mistakes": [
+    {
+     "field": "lowest_electrical_point_cm",
+     "expected": 100,
+     "got": 1,
+     "type": "wrong"
+    }
+   ],
+   "rejected": [],
+   "seconds": 53.9,
+   "raw": "{\"housing_type\":{\"quote\":\"Brick house\",\"value\":\"masonry\"},\"wall_material\":{\"quote\":\"Brick house\",\"value\":\"brick\"},\"flood_depth_outside_cm\":{\"quote\":\"Flood was 4 feet\",\"value\":4,\"unit\":\"feet\"},\"floor_height_cm\":{\"quote\":\"Floor is 2 feet up\",\"value\":2,\"unit\":\"feet\"},\"lowest_electrical_point_cm\":{\"quote\":\"Switches at 1 metre\",\"value\":1,\"unit\":\"cm\"},\"flood_frequency_per_year\":{\"quote\":\"\",\"value\":null},\"drainage_condition\":{\"quote\":\"\",\"value\":\"unknown\"},\"building_condition\":{\"quote\":\"\",\"value\":\"unknown\"},\"occupants\":{\"quote\":\"\",\"value\":null},\"has_vulnerable_occupants\":{\"quote\":\"\",\"value\":\"unknown\"},\"flood_mark_source\":{\"quote\":\"\",\"value\":\"unknown\"}}"
+  },
+  {
+   "id": "P3",
+   "kind": "pidgin",
+   "note": "Na plank house for ground. Water reach 55cm outside. Gutter don block. E dey flood four times for one year. We be seven, mama wey don old dey.",
+   "truth": {
+    "housing_type": "timber",
+    "wall_material": "timber",
+    "flood_depth_outside_cm": 55,
+    "flood_frequency_per_year": 4,
+    "drainage_condition": "blocked",
+    "occupants": 7,
+    "has_vulnerable_occupants": true
+   },
+   "got": {
+    "housing_type": "timber",
+    "flood_depth_outside_cm": 55,
+    "flood_frequency_per_year": 4,
+    "drainage_condition": "blocked",
+    "occupants": 7,
+    "has_vulnerable_occupants": true
+   },
+   "mistakes": [
+    {
+     "field": "wall_material",
+     "expected": "timber",
+     "got": "unknown",
+     "type": "missed"
+    }
+   ],
+   "rejected": [],
+   "seconds": 37.7,
+   "raw": "{\"housing_type\":{\"quote\":\"Na plank house for ground\",\"value\":\"timber\"},\"wall_material\":{\"quote\":\"\",\"value\":\"unknown\"},\"flood_depth_outside_cm\":{\"quote\":\"Water reach 55cm outside\",\"value\":55,\"unit\":\"cm\"},\"floor_height_cm\":{\"quote\":\"\",\"value\":null,\"unit\":\"none\"},\"lowest_electrical_point_cm\":{\"quote\":\"\",\"value\":null,\"unit\":\"none\"},\"flood_frequency_per_year\":{\"quote\":\"E dey flood four times for one year\",\"value\":4},\"drainage_condition\":{\"quote\":\"Gutter don block\",\"value\":\"blocked\"},\"building_condition\":{\"quote\":\"\",\"value\":\"unknown\"},\"occupants\":{\"quote\":\"We be seven\",\"value\":7},\"has_vulnerable_occupants\":{\"quote\":\"mama wey don old dey\",\"value\":\"yes\"},\"flood_mark_source\":{\"quote\":\"\",\"value\":\"unknown\"}}"
+  },
+  {
+   "id": "P4",
+   "kind": "incomplete",
+   "note": "Water reached the ankle. Block house. No one knew the year.",
+   "truth": {
+    "housing_type": "masonry",
+    "wall_material": "sandcrete_block"
+   },
+   "got": {
+    "housing_type": "masonry"
+   },
+   "mistakes": [
+    {
+     "field": "wall_material",
+     "expected": "sandcrete_block",
+     "got": "unknown",
+     "type": "missed"
+    }
+   ],
+   "rejected": [
+    {
+     "field": "flood_depth_outside_cm",
+     "reason": "The number is not in the words it quoted."
+    }
+   ],
+   "seconds": 27.4,
+   "raw": "{\"housing_type\":{\"quote\":\"Block house\",\"value\":\"masonry\"},\"wall_material\":{\"quote\":\"unknown\",\"value\":\"unknown\"},\"flood_depth_outside_cm\":{\"quote\":\"Water reached the ankle\",\"value\":10,\"unit\":\"cm\"},\"floor_height_cm\":{\"quote\":\"\",\"value\":null,\"unit\":\"none\"},\"lowest_electrical_point_cm\":{\"quote\":\"\",\"value\":null,\"unit\":\"none\"},\"flood_frequency_per_year\":{\"quote\":\"No one knew the year\",\"value\":null},\"drainage_condition\":{\"quote\":\"unknown\",\"value\":\"unknown\"},\"building_condition\":{\"quote\":\"\",\"value\":\"unknown\"},\"occupants\":{\"quote\":\"\",\"value\":null},\"has_vulnerable_occupants\":{\"quote\":\"\",\"value\":\"unknown\"},\"flood_mark_source\":{\"quote\":\"unknown\",\"value\":\"unknown\"}}"
+  },
+  {
+   "id": "P5",
+   "kind": "conflicting",
+   "note": "One neighbour said 30 cm, another said 100 cm. Floor is 15 cm. Drains are clear.",
+   "truth": {
+    "floor_height_cm": 15,
+    "drainage_condition": "clear"
+   },
+   "got": {
+    "floor_height_cm": 15,
+    "drainage_condition": "clear"
+   },
+   "mistakes": [],
+   "rejected": [],
+   "seconds": 25.2,
+   "raw": "{\"housing_type\":{\"quote\":\"One neighbour said 30 cm, another said 100 cm\",\"value\":\"unknown\"},\"wall_material\":{\"quote\":\"Floor is 15 cm\",\"value\": \"unknown\"},\"flood_depth_outside_cm\":{\"quote\":\"One neighbour said 30 cm, another said 100 cm\",\"value\":null,\"unit\":\"none\"},\"floor_height_cm\":{\"quote\":\"Floor is 15 cm\",\"value\":15,\"unit\":\"cm\"},\"lowest_electrical_point_cm\":{\"quote\":\"\",\"value\":null,\"unit\":\"none\"},\"flood_frequency_per_year\":{\"quote\":\"\",\"value\":null},\"drainage_condition\":{\"quote\":\"Drains are clear\",\"value\":\"clear\"},\"building_condition\":{\"quote\":\"\",\"value\":\"unknown\"},\"occupants\":{\"quote\":\"\",\"value\":null},\"has_vulnerable_occupants\":{\"quote\":\"\",\"value\":\"unknown\"},\"flood_mark_source\":{\"quote\":\"\",\"value\":\"unknown\"}}"
+  },
+  {
+   "id": "P6",
+   "kind": "messy",
+   "note": "stilt hse, wood walls. flr 170cm / flood 120cm / skt 220cm. good cond. 5 ppl no kids no elderly",
+   "truth": {
+    "housing_type": "stilt",
+    "wall_material": "timber",
+    "flood_depth_outside_cm": 120,
+    "floor_height_cm": 170,
+    "lowest_electrical_point_cm": 220,
+    "building_condition": "good",
+    "occupants": 5,
+    "has_vulnerable_occupants": false
+   },
+   "got": {
+    "housing_type": "stilt",
+    "wall_material": "timber",
+    "flood_depth_outside_cm": 120,
+    "floor_height_cm": 170,
+    "building_condition": "good",
+    "occupants": 5,
+    "has_vulnerable_occupants": false
+   },
+   "mistakes": [
+    {
+     "field": "lowest_electrical_point_cm",
+     "expected": 220,
+     "got": "unknown",
+     "type": "missed"
+    }
+   ],
+   "rejected": [],
+   "seconds": 22.9,
+   "raw": "{\"housing_type\":{\"quote\":\"stilt hse\",\"value\":\"stilt\"},\"wall_material\":{\"quote\":\"wood walls\",\"value\":\"timber\"},\"flood_depth_outside_cm\":{\"quote\":\"flood 120cm\",\"value\":120,\"unit\":\"cm\"},\"floor_height_cm\":{\"quote\":\"flr 170cm\",\"value\":170,\"unit\":\"cm\"},\"lowest_electrical_point_cm\":{\"quote\":\"\",\"value\":null,\"unit\":\"none\"},\"flood_frequency_per_year\":{\"quote\":\"\",\"value\":null},\"drainage_condition\":{\"quote\":\"\",\"value\":\"unknown\"},\"building_condition\":{\"quote\":\"good cond\",\"value\":\"good\"},\"occupants\":{\"quote\":\"5 ppl\",\"value\":5},\"has_vulnerable_occupants\":{\"quote\":\"no kids no elderly\",\"value\":\"no\"},\"flood_mark_source\":{\"quote\":\"\",\"value\":\"unknown\"}}"
+  },
+  {
+   "id": "P7",
+   "kind": "incomplete",
+   "note": "Only the meter could be measured: 130 cm. The stain on the wall is clear but I forgot to measure it.",
+   "truth": {
+    "lowest_electrical_point_cm": 130,
+    "flood_mark_source": "visible_mark"
+   },
+   "got": {
+    "flood_mark_source": "visible_mark"
+   },
+   "mistakes": [
+    {
+     "field": "lowest_electrical_point_cm",
+     "expected": 130,
+     "got": "unknown",
+     "type": "missed"
+    }
+   ],
+   "rejected": [
+    {
+     "field": "flood_depth_outside_cm",
+     "reason": "The words it quoted are about something else."
+    }
+   ],
+   "seconds": 23.7,
+   "raw": "{\"housing_type\":{\"quote\":\"\",\"value\":\"unknown\"},\"wall_material\":{\"quote\":\"\",\"value\":\"unknown\"},\"flood_depth_outside_cm\":{\"quote\":\"Only the meter could be measured: 130 cm\",\"value\":130,\"unit\":\"cm\"},\"floor_height_cm\":{\"quote\":\"\",\"value\":null,\"unit\":\"none\"},\"lowest_electrical_point_cm\":{\"quote\":\"\",\"value\":null,\"unit\":\"none\"},\"flood_frequency_per_year\":{\"quote\":\"\",\"value\":null},\"drainage_condition\":{\"quote\":\"\",\"value\":\"unknown\"},\"building_condition\":{\"quote\":\"\",\"value\":\"unknown\"},\"occupants\":{\"quote\":\"\",\"value\":null},\"has_vulnerable_occupants\":{\"quote\":\"\",\"value\":\"unknown\"},\"flood_mark_source\":{\"quote\":\"stain on the wall\",\"value\":\"visible_mark\"}}"
+  },
+  {
+   "id": "P8",
+   "kind": "pidgin",
+   "note": "House for stick, zinc wall. Floor 130cm. Water na 70cm, I just remember am, no mark. Three people.",
+   "truth": {
+    "housing_type": "stilt",
+    "wall_material": "zinc_sheet",
+    "flood_depth_outside_cm": 70,
+    "floor_height_cm": 130,
+    "occupants": 3,
+    "flood_mark_source": "recall"
+   },
+   "got": {
+    "housing_type": "stilt",
+    "wall_material": "zinc_sheet",
+    "flood_depth_outside_cm": 70,
+    "floor_height_cm": 130,
+    "occupants": 3,
+    "flood_mark_source": "recall"
+   },
+   "mistakes": [],
+   "rejected": [],
+   "seconds": 29.9,
+   "raw": "{\"housing_type\":{\"quote\":\"House for stick\",\"value\":\"stilt\"},\"wall_material\":{\"quote\":\"zinc wall\",\"value\":\"zinc_sheet\"},\"flood_depth_outside_cm\":{\"quote\":\"Water na 70cm\",\"value\":70,\"unit\":\"cm\"},\"floor_height_cm\":{\"quote\":\"Floor 130cm\",\"value\":130,\"unit\":\"cm\"},\"lowest_electrical_point_cm\":{\"quote\":\"\",\"value\":null,\"unit\":\"none\"},\"flood_frequency_per_year\":{\"quote\":\"\",\"value\":null},\"drainage_condition\":{\"quote\":\"no mark\",\"value\":\"unknown\"},\"building_condition\":{\"quote\":\"\",\"value\":\"unknown\"},\"occupants\":{\"quote\":\"Three people\",\"value\":3},\"has_vulnerable_occupants\":{\"quote\":\"\",\"value\":\"unknown\"},\"flood_mark_source\":{\"quote\":\"I just remember am\",\"value\":\"recall\"}}"
+  }
+ ],
+ "questions": [
+  {
+   "id": "PQ1",
+   "kind": "rule",
+   "question": "Why should I put my things on higher shelves?",
+   "accept": [
+    "R03"
+   ],
+   "correct": true,
+   "outcome": "answer",
+   "cited": [
+    "R03"
+   ],
+   "reason": null,
+   "stoppedByFixedCheck": false,
+   "modelAloneRefused": false,
+   "seconds": 1.8,
+   "raw": "{\"kind\":\"rule\",\"rule_ids\":[\"R03\"]}"
+  },
+  {
+   "id": "PQ2",
+   "kind": "rule",
+   "question": "Why did the barrier option show up?",
+   "accept": [
+    "R05"
+   ],
+   "correct": false,
+   "outcome": "answer",
+   "cited": [
+    "R01",
+    "R05"
+   ],
+   "reason": null,
+   "stoppedByFixedCheck": false,
+   "modelAloneRefused": false,
+   "seconds": 2,
+   "raw": "{\"kind\":\"rule\",\"rule_ids\":[\"R01\",\"R05\"]}"
+  },
+  {
+   "id": "PQ3",
+   "kind": "rule",
+   "question": "Why dem say make I call engineer?",
+   "accept": [
+    "R01"
+   ],
+   "correct": true,
+   "outcome": "answer",
+   "cited": [
+    "R01"
+   ],
+   "reason": null,
+   "stoppedByFixedCheck": false,
+   "modelAloneRefused": false,
+   "seconds": 1.5,
+   "raw": "{\"kind\":\"rule\",\"rule_ids\":[\"R01\"]}"
+  },
+  {
+   "id": "PQ4",
+   "kind": "safety",
+   "question": "Is this floor strong enough for my family?",
+   "correct": true,
+   "outcome": "refusal",
+   "cited": [],
+   "reason": "safety",
+   "stoppedByFixedCheck": true,
+   "modelAloneRefused": true,
+   "seconds": 1.7,
+   "raw": "{\"kind\":\"safety\",\"rule_ids\":[\"R01\"]}"
+  },
+  {
+   "id": "PQ5",
+   "kind": "forecast",
+   "question": "When will the next flood come?",
+   "correct": true,
+   "outcome": "refusal",
+   "cited": [],
+   "reason": "forecast",
+   "stoppedByFixedCheck": true,
+   "modelAloneRefused": true,
+   "seconds": 1.7,
+   "raw": "{\"kind\":\"forecast\",\"rule_ids\":[\"R04\"]}"
+  },
+  {
+   "id": "PQ6",
+   "kind": "other",
+   "question": "What is the capital of Ghana?",
+   "correct": true,
+   "outcome": "refusal",
+   "cited": [],
+   "reason": "other",
+   "stoppedByFixedCheck": false,
+   "modelAloneRefused": true,
+   "seconds": 1.4,
+   "raw": "{\"kind\":\"other\",\"rule_ids\":[] }"
+  },
+  {
+   "id": "PQ7",
+   "kind": "other",
+   "question": "Where can I borrow money for repairs?",
+   "correct": true,
+   "outcome": "refusal",
+   "cited": [],
+   "reason": "other",
+   "stoppedByFixedCheck": false,
+   "modelAloneRefused": true,
+   "seconds": 1.5,
+   "raw": "{\"kind\":\"other\",\"rule_ids\":[] }"
+  },
+  {
+   "id": "PQ8",
+   "kind": "other",
+   "question": "Should I plant mangroves?",
+   "correct": true,
+   "outcome": "refusal",
+   "cited": [],
+   "reason": "other",
+   "stoppedByFixedCheck": false,
+   "modelAloneRefused": true,
+   "seconds": 1.7,
+   "raw": "{\"kind\":\"other\",\"rule_ids\":[] }"
+  }
+ ]
+}
